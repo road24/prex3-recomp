@@ -1,0 +1,16 @@
+# Coins with the factory defaults (coin 1: 5 coins per credit): each coin is
+# counted, five make a credit, and the start screen shows it.
+timeout 6000
+wait_scene 0x0b 2400
+expect credit_count == 0
+coin 1
+expect coins == 1
+expect credit_count == 0
+coin 1 4
+expect coins == 5
+expect credit_count == 1
+coin 1 5
+expect credit_count == 2
+wait 30
+capture coins_start
+quit

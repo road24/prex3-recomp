@@ -1,0 +1,215 @@
+# lib_order.txt: the library members of the original link, in the order the original linker loaded them (= the order of
+# their contributions in .text, .rdata, .data and .bss). One `library:member` per line.
+# Used by tools/link/gen_lead.py (it declares the symbols the GAME refers to in this order; every other member then
+# falls into place by the linker's own breadth-first walk, and the build's exe_compare.py shows that it does) and by
+# layout_data/extract_members.py (the members are extracted for gen_data.py to read).
+# Evidence (find_lib_order.py): each member's .text, relocation sites masked, occurs once in the original's .text; the
+# members are sorted by that address. Members without code, or whose code occurs more than once, are placed by the
+# address of their .rdata/.data contents in the original or by tools/functions.tsv:
+#   strmiids GUIDs      .rdata 0x004375a8-0x00437608, six of them; IID_IMediaSeeking (guid305) is in the original although
+#                       nothing in its code refers to it
+#   libpng:crc32        zlib's crc32.c compiled like libpng (VC6 /O1), between pngtrans and pngset; crc table at .rdata
+#                       0x00437cf8, between pngrutil's and pngset's constants
+#   libc:new, delete    operator_new 0x00429d4d, operator_delete 0x00429d5b (functions.tsv)
+#   libc:memcpy/memmove memcpy 0x0042b310, memmove 0x004325e0 (functions.tsv; the two bodies are identical)
+#   libc:cmiscdat       .data 0x00445440 (after _file, before output's 0x00445458)
+#   libc:ctype          .data 0x00445460;  libc:nlsdata1 .data 0x0044566c (before input's 0x00445678)
+#   libc:hooks          .data 0x004476c0; terminate 0x0042fb1c
+#   libc:huge           .data 0x004479b0 (after fpctrl, before intrncvt)
+#   libc:timeset        .data 0x00447b60 (before tzset's 0x00447bf8);  libc:days .data 0x00447c14 (after tzset)
+#   libc:matherr        .data 0x00447ed8 (after mbctype);  libc:constpow .data 0x00447ee0
+#   libc:a_cmp          __crtCompareStringA's SEH table is at .rdata 0x004387b8 and points to 0x004360fb: after wtombenv
+#                       (its static strncnt has the same bytes as a_map's; the linker folded the two and kept a_map's,
+#                       0x004300f7)
+#   libc:_newmode, nlsdata2, crt0init, ncommode, txtmode have no code and no initialised data (only .bss, or the
+#   .CRT$X* table ends): their place here is the one the linker's walk gives them in the rebuilt link (its /verbose
+#   output), where the CRT's .bss variables sit at the original addresses (.data is byte-identical).
+strmiids:strmiids_guid278.obj
+strmiids:strmiids_guid277.obj
+strmiids:strmiids_guid85.obj
+strmiids:strmiids_guid317.obj
+strmiids:strmiids_guid280.obj
+strmiids:strmiids_guid305.obj
+zlib:uncompr.obj
+zlib:inflate.obj
+zlib:infblock.obj
+zlib:adler32.obj
+zlib:zutil.obj
+zlib:infcodes.obj
+zlib:inftrees.obj
+zlib:infutil.obj
+zlib:inffast.obj
+libpng:pngread.obj
+libpng:pngget.obj
+libpng:pngrio.obj
+libpng:png.obj
+libpng:pngrtran.obj
+libpng:pngerror.obj
+libpng:pngmem.obj
+libpng:pngrutil.obj
+libpng:pngtrans.obj
+libpng:crc32.obj
+libpng:pngset.obj
+libc:fpinit.obj
+libc:ftol.obj
+libc:sprintf.obj
+libc:new.obj
+libc:delete.obj
+libc:longjmp.obj
+libc:setjmp3.obj
+libc:_ctype.obj
+libc:vsprintf.obj
+libc:chkstk.obj
+libc:onexit.obj
+libc:fclose.obj
+libc:fscanf.obj
+libc:fopen.obj
+libc:free.obj
+libc:fwrite.obj
+libc:calloc.obj
+libc:strncpy.obj
+libc:rand.obj
+libc:time.obj
+libc:trnsctrl.obj
+libc:exsup.obj
+libc:atox.obj
+libc:strtok.obj
+libc:fread.obj
+libc:toupper.obj
+libc:pow.obj
+libc:atof.obj
+libc:fgets.obj
+libc:malloc.obj
+libc:ftell.obj
+libc:fseek.obj
+libc:printf.obj
+libc:exsup3.obj
+libc:wincrt0.obj
+libc:memcpy.obj
+libc:abort.obj
+libc:memset.obj
+libc:memcmp.obj
+libc:abs.obj
+libc:fabs.obj
+libc:fprintf.obj
+libc:_file.obj
+libc:strtod.obj
+libc:strlen.obj
+libc:strcat.obj
+libc:fp8.obj
+libc:testfdiv.obj
+libc:cvt.obj
+libc:cmiscdat.obj
+libc:_flsbuf.obj
+libc:output.obj
+libc:sehsupp.obj
+libc:ctype.obj
+libc:isctype.obj
+libc:nlsdata1.obj
+libc:realloc.obj
+libc:crt0dat.obj
+libc:msize.obj
+libc:close.obj
+libc:_freebuf.obj
+libc:fflush.obj
+libc:input.obj
+libc:_open.obj
+libc:stream.obj
+libc:heapinit.obj
+libc:sbheap.obj
+libc:write.obj
+libc:handler.obj
+libc:_newmode.obj
+libc:dtoxtime.obj
+libc:frame.obj
+libc:lowhelpr.obj
+libc:hooks.obj
+libc:llmul.obj
+libc:_filbuf.obj
+libc:read.obj
+libc:a_map.obj
+libc:nlsdata2.obj
+libc:87tran.obj
+libc:87disp.obj
+libc:genexcep.obj
+libc:common.obj
+libc:powhlp.obj
+libc:cfin.obj
+libc:ioinit.obj
+libc:lseek.obj
+libc:_sftbuf.obj
+libc:winxfltr.obj
+libc:wincmdln.obj
+libc:stdenvp.obj
+libc:stdargv.obj
+libc:a_env.obj
+libc:crt0msg.obj
+libc:winsig.obj
+libc:fpexcept.obj
+libc:util.obj
+libc:fpctrl.obj
+libc:closeall.obj
+libc:huge.obj
+libc:ieee87.obj
+libc:tolower.obj
+libc:intrncvt.obj
+libc:_fptostr.obj
+libc:cfout.obj
+libc:memmove.obj
+libc:crt0fp.obj
+libc:_getbuf.obj
+libc:isatty.obj
+libc:wctomb.obj
+libc:ulldiv.obj
+libc:ullrem.obj
+libc:a_str.obj
+libc:crt0init.obj
+libc:dosmap.obj
+libc:osfinfo.obj
+libc:commit.obj
+libc:mbtowc.obj
+libc:llshl.obj
+libc:ungetc.obj
+libc:open.obj
+libc:ncommode.obj
+libc:strtol.obj
+libc:strchr.obj
+libc:strstr.obj
+libc:strncmp.obj
+libc:timeset.obj
+libc:tzset.obj
+libc:days.obj
+libc:unhandld.obj
+libc:validate.obj
+libc:strcmp.obj
+libc:adj_fdiv.obj
+libc:87except.obj
+libc:frnd.obj
+libc:ieeemisc.obj
+libc:strgtold.obj
+libc:ismbbyte.obj
+libc:mbctype.obj
+libc:crtmbox.obj
+libc:matherr.obj
+libc:mantold.obj
+libc:x10fout.obj
+libc:chsize.obj
+libc:txtmode.obj
+libc:getenv.obj
+libc:ldexp.obj
+libc:tenpow.obj
+libc:setmode.obj
+libc:mbsnbico.obj
+libc:wtombenv.obj
+libc:constpow.obj
+libc:a_cmp.obj
+libc:setenv.obj
+libc:mbschr.obj
+libc:strdup.obj
+libc:chdir.obj
+libc:getcwd.obj
+libc:stricmp.obj
+libc:access.obj
+libc:unlink.obj
+libc:strlwr.obj
+libc:mbtoupr.obj

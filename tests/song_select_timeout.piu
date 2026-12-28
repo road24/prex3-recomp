@@ -1,0 +1,18 @@
+# Song select countdown: no input on song select; when the timer runs out the
+# highlighted song starts by itself.
+timeout 9000
+wait_scene 0x0b 2400
+coin 1 5
+wait 30
+press p1.cn
+wait_scene 0x25 900
+wait 60
+dump
+wait 1800
+capture select_countdown
+dump
+wait_scene 0x0f 3000
+dump
+wait 300
+capture select_timeout_play
+quit

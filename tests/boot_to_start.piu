@@ -1,0 +1,10 @@
+# Boot: warning screen, then the attract loop reaches the start screen.
+timeout 4000
+wait_scene 0x02 600
+wait 300
+capture warning
+wait_scene 0x03 1200
+wait 300
+dump
+capture after_warning
+quit

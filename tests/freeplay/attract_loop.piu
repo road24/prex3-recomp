@@ -1,0 +1,26 @@
+# Free play variant of tests/attract_loop.piu (EXE linked with /DPIU_NULLPACK:
+# coin 1 setting 0). Free play has no attract loop: get_coin_units_or_free()
+# is 99, so attract_bga81_init (scene 4) goes straight back to scene 0 without
+# showing BGA 81 (scene 0x05), and start_screen_frame never leaves the start
+# screen (it only goes to scene 0x0c, and from there to the demo play and the
+# high scores, at g_attract_frame 0x7bc = 1980 when that value is 0).
+# So: warning (0x02) -> start screen (0x0b) within a few frames, and the start
+# screen is still there long after frame 1980. A capture in every scene.
+timeout 9000
+wait_scene 0x02 2400
+wait 60
+capture attract_warning
+wait_scene_not 0x02 2400
+# scenes 3, 0, 4, 0, 10 take one frame each; BGA 81 would take 480
+wait_until scene == 0x0b 10
+expect credit_count == 99
+expect coins == 0
+wait 600
+capture attract_start
+wait_until attract_frame >= 2400 2400
+expect scene == 0x0b
+expect game_flags == 0
+expect credit_count == 99
+capture attract_start_late
+dump
+quit

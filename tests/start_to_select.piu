@@ -1,0 +1,13 @@
+# Factory defaults (5 coins per credit): insert one credit on the start
+# screen, then a P1 center step enters song select.
+timeout 6000
+wait_scene 0x0b 2400
+coin 1 5
+expect credit_count == 1
+wait 30
+press p1.cn
+wait_scene 0x24 900
+wait 120
+dump
+capture song_select
+quit

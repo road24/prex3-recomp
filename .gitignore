@@ -1,0 +1,14 @@
+# Bring your own files: the original binary, game data and extracted assets
+# are not part of this repository (see docs/BRING-YOUR-OWN.md)
+/bin/
+/assets/
+
+# Build output
+build/
+
+# Downloaded by tools/fetch_sdl2.sh
+third_party/SDL2-*/
+
+# Python bytecode
+__pycache__/
+*.pyc

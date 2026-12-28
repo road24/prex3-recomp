@@ -1,0 +1,70 @@
+# Earthworm (step code DR DL UR UL DR UR DL UL C, g_mode_flags 0x800): on each
+# new row draw_and_advance_step_rows sets g_p1_high_speed to 3000/2000 on a
+# 120-tick media-tick cycle when the block BPM is at most 180 (2000/1000 on a
+# 90-tick cycle above). P1 plays Come to me (826, 120 BPM) with Earthworm;
+# P2 joins without it and keeps the normal speed 1000. Steps are 30 frames
+# apart so every song/channel move registers. The code's DR lands on the
+# Normal list but its second DL comes after UR, on the Hard list (each list
+# keeps its own cursor), so one DL afterwards brings Normal back to 826.
+timeout 12000
+wait_scene 0x0b 2400
+coin 1 10
+wait 30
+press p1.cn
+wait_scene 0x25 900
+wait 90
+press p1.dr
+wait 30
+press p1.dr
+wait 30
+expect song_number == 826
+press p2.cn
+wait 40
+expect game_flags & 2
+# Earthworm
+press p1.dr
+wait 30
+press p1.dl
+wait 30
+press p1.ur
+wait 30
+press p1.ul
+wait 30
+press p1.dr
+wait 30
+press p1.ur
+wait 30
+press p1.dl
+wait 30
+press p1.ul
+wait 30
+press p1.cn
+wait 30
+expect mode_flags == 0x800
+expect p2_mode_flags == 0
+expect channel == 0
+expect song_number == 104
+press p1.dl
+wait 30
+expect song_number == 826
+expect mode_flags == 0x800
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect p1_high_speed == 1000
+wait_until p1_high_speed == 3000 1800
+wait_until p1_high_speed == 2000 600
+capture earthworm_2x
+wait_until p1_high_speed == 3000 600
+capture earthworm_3x
+expect p2_high_speed == 1000
+wait_until p1_high_speed == 2000 600
+wait_until p1_high_speed == 3000 600
+expect p2_high_speed == 1000
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+quit

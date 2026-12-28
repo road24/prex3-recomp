@@ -1,0 +1,91 @@
+# Free play variant of tests/full_game_doubles.piu (EXE linked with
+# /DPIU_NULLPACK: coin 1 setting 0): no coin. Half-double (channel 3) and
+# Double (channel 4) on different songs with the game's autoplay, then stage 3
+# with no steps: stage break (0x16), game end (0x17) and back to the start
+# screen (0x0b): in free play attract_bga81_init skips BGA 81 (scene 0x05),
+# and start_screen_init clears the player flags and the stage number.
+timeout 40000
+wait_scene 0x0b 2400
+expect credit_count == 99
+expect coins == 0
+press p1.cn
+# stage: channel 3, song cursor 1
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.dr
+wait 25
+expect channel == 3
+expect song_cursor == 1
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture doubles_stage1_halfdouble
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+# stage: channel 4, song cursor 4 (a channel change resets the cursor)
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+expect channel == 4
+expect song_cursor == 4
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture doubles_stage2_double
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+# stage: channel 4, song cursor 6 (kept on the same channel), no steps
+wait_scene 0x25 3000
+wait 60
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+expect channel == 4
+expect song_cursor == 6
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+wait 300
+capture doubles_stage3_fail
+wait_scene 0x16 6000
+wait 120
+capture doubles_stage_break
+wait_scene 0x17 600
+wait_scene 0x0b 900
+expect credit_count == 99
+expect coins == 0
+expect game_flags == 0
+expect stage == 0
+wait 60
+expect scene == 0x0b
+quit

@@ -1,0 +1,118 @@
+# A full single-player game over four levels and four songs, with the game's
+# own autoplay (console /autoplay) during each stage: Normal, Hard, Crazy, then
+# the bonus stage (all three stages >= 90%) on Nightmare; result screens, the
+# stage transitions, name entry and the high-score screen.
+timeout 60000
+wait_scene 0x0b 2400
+coin 1 5
+wait 30
+press p1.cn
+# stage: channel 0, song cursor 0
+wait_scene 0x25 3000
+wait 60
+expect channel == 0
+expect song_cursor == 0
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture levels_stage1_normal
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+wait_scene 0x19 600
+wait 200
+capture levels_result1
+# stage: channel 1, song cursor 3
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+expect channel == 1
+expect song_cursor == 3
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture levels_stage2_hard
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+# stage: channel 2, song cursor 5
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+expect channel == 2
+expect song_cursor == 5
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture levels_stage3_crazy
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+# stage: channel 5, song cursor 2
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.dr
+wait 25
+press p1.dr
+wait 25
+expect channel == 5
+expect song_cursor == 2
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture levels_stage4_nightmare
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+wait_scene 0x1c 3000
+wait 120
+capture levels_name_entry
+wait_scene_not 0x1d 4000
+dump
+wait 600
+dump
+quit

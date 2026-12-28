@@ -1,0 +1,29 @@
+# Free play variant of tests/stage_fail.piu (EXE linked with /DPIU_NULLPACK:
+# coin 1 setting 0): no coin. Failing a song: no steps, so the miss combo
+# passes 50 and the stage ends; stage break (0x16) -> game end (0x17) -> start
+# screen (0x0b; free play skips BGA 81, scene 0x05), nothing left of the game.
+timeout 9000
+wait_scene 0x0b 2400
+expect credit_count == 99
+expect coins == 0
+press p1.cn
+wait_scene 0x25 900
+wait 90
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+wait_scene 0x16 4800
+wait 120
+capture stage_break
+wait_scene 0x17 600
+wait 120
+capture game_end
+wait_scene 0x0b 900
+expect credit_count == 99
+expect coins == 0
+expect game_flags == 0
+expect stage == 0
+wait 60
+expect scene == 0x0b
+quit

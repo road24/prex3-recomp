@@ -1,0 +1,31 @@
+# Hook scenario: from boot to a stage, using only keyboard keys (the "key" command) and
+# the variables of symbols/original.sym. Blank EEPROM = factory defaults = free play.
+timeout 6000
+wait_scene 0x0b 2400
+wait 30
+# P1 joins with S (center)
+key s
+wait_scene 0x25 900
+wait 90
+expect game_flags & 1
+# E: channel up; Q: back
+key e
+wait 30
+expect channel == 1
+key q
+wait 30
+expect channel == 0
+# P2 joins with numpad 5
+key 0x65
+wait 30
+expect game_flags & 2
+dump
+capture select
+# start with S twice
+key s
+wait 30
+key s
+wait_scene 0x0f 1200
+wait 300
+capture keyboard_play
+quit

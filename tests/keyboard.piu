@@ -1,0 +1,77 @@
+# Keyboard play (rebuild): main_window_proc passes key messages to io_emu_key,
+# which presses the emulated panels. P1 Q E S Z C, P2 Home PgUp Clear End PgDn
+# (or numpad 7 9 5 1 3), for UL UR CN DL DR. Coins come from the original's
+# own keys (F5 coin; the rebuild also presses the coin switch with it, see io_emu_key). Every input here is a posted
+# WM_KEYDOWN/WM_KEYUP; no panel is pressed through the driver.
+timeout 6000
+wait_scene 0x0b 2400
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+key f5
+wait 20
+expect credit_count == 2
+# P1 joins with S (center)
+key s
+wait_scene 0x25 900
+wait 90
+expect game_flags & 1
+# E: channel up; Q: back; C: next song; Z: back; C again
+key e
+wait 30
+expect channel == 1
+key q
+wait 30
+expect channel == 0
+key c
+wait 30
+expect song_cursor == 1
+key z
+wait 30
+expect song_cursor == 0
+key c
+wait 30
+expect song_cursor == 1
+# P2 joins with Clear (numpad 5 without NumLock), then numpad 9 / numpad 7
+# (NumLock on) change the channel, PgDn / End move the song
+key clear
+wait 30
+expect game_flags & 2
+expect credit_count == 0
+key 0x69
+wait 30
+expect channel == 1
+key 0x67
+wait 30
+expect channel == 0
+key pgdn
+wait 30
+expect song_cursor == 2
+key end
+wait 30
+expect song_cursor == 1
+expect song_number == 823
+dump
+# start with S twice
+key s
+wait 30
+key s
+wait_scene 0x0f 1200
+wait 300
+capture keyboard_play
+quit

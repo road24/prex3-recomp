@@ -1,0 +1,12 @@
+# Hook scenario that needs NO symbol file (so it works with any EXE layout): let the game
+# boot and draw for 20 s, take two screenshots, press the P1 center pad once and check
+# that the game drives the lamp ports.
+timeout 3000
+wait 2
+capture boot_first_frame
+wait_ms 20000
+press p1.cn 10
+wait 60
+capture boot_20s
+expect frame > 300
+quit

@@ -1,0 +1,199 @@
+# Stages whose background is a main.vsl 3D scene (BGA\<song>.DAT is an ExFile
+# archive, not a RES pack; start_stage -> load_vsl_scene, draw_vsl_scene), with
+# the game's autoplay: Starian (906) and Circus Magic (902, the Can-can) on
+# Hard, Chicken Wing (911) on Crazy, then the bonus stage Pierrot (921) on
+# Nightmare. Lists wrap, so songs near the end are reached with left steps.
+timeout 60000
+wait_scene 0x0b 2400
+coin 1 5
+wait 30
+press p1.cn
+# stage: channel 1, song cursor 49 = song 906
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+expect channel == 1
+expect song_cursor == 49
+expect song_number == 906
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture vsl_starian_hard_a
+wait 1200
+capture vsl_starian_hard_b
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+# stage: channel 1, song cursor 48 = song 902
+wait_scene 0x25 3000
+wait 60
+press p1.dl
+wait 20
+expect channel == 1
+expect song_cursor == 48
+expect song_number == 902
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture vsl_circus_magic_hard_a
+wait 1200
+capture vsl_circus_magic_hard_b
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+# stage: channel 2, song cursor 44 = song 911
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+press p1.dl
+wait 20
+expect channel == 2
+expect song_cursor == 44
+expect song_number == 911
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture vsl_chicken_wing_crazy_a
+wait 1200
+capture vsl_chicken_wing_crazy_b
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+# stage: channel 5, song cursor 3 = song 921
+wait_scene 0x25 3000
+wait 60
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.dr
+wait 20
+press p1.dr
+wait 20
+press p1.dr
+wait 20
+expect channel == 5
+expect song_cursor == 3
+expect song_number == 921
+expect stage == 3
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+expect autoplay == 1
+wait 600
+capture vsl_pierrot_nightmare_a
+wait 1200
+capture vsl_pierrot_nightmare_b
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+wait_scene 0x1b 1200
+wait 120
+capture vsl_name_entry
+quit

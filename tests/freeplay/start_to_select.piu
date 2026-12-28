@@ -1,0 +1,22 @@
+# Free play variant of tests/start_to_select.piu (EXE linked with
+# /DPIU_NULLPACK: coin 1 setting 0). No coin is inserted: get_credit_count()
+# is 99 in free play, so start_screen_frame accepts the P1 center step at
+# once. consume_credit subtracts the coin 1 setting (0), so nothing changes.
+# Without a step the start screen stays (free play has no attract cycle).
+timeout 6000
+wait_scene 0x0b 2400
+expect credit_count == 99
+expect coins == 0
+wait 60
+expect scene == 0x0b
+expect game_flags == 0
+press p1.cn
+wait_scene 0x24 900
+expect game_flags & 1
+expect game_flags !& 2
+expect credit_count == 99
+expect coins == 0
+wait 120
+dump
+capture song_select
+quit

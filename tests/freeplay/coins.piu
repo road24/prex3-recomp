@@ -1,0 +1,46 @@
+# Free play variant of tests/coins.piu (EXE linked with /DPIU_NULLPACK: coin 1
+# setting 0, as the patched bin/PIU32.EXE).
+# In free play a coin gives nothing: timer_tick_240hz only calls insert_coin
+# when coin1_coins_per_credit != 0, so g_coin_units and the bookkeeping coin
+# counts stay 0, and get_credit_count() is 99 whatever is inserted. The coin
+# switch is still polled: poll_coin1_switch / poll_coin2_switch pulse the coin
+# counter outputs (0x2a2 bit 0x1000 for coin 1, 0x800 for coin 2; p2_lamps is
+# the last word written to 0x2a2). The SERVICE button reaches insert_coin(3),
+# which in free play only plays a sound (no unit, no bookkeeping count).
+timeout 6000
+wait_scene 0x0b 2400
+expect credit_count == 99
+expect coins == 0
+expect p2_lamps !& 0x1800
+# coin 1: the counter pulse starts, and ends after the switch is released
+hold coin1
+wait_until p2_lamps & 0x1000 30
+release coin1
+wait_until p2_lamps !& 0x1000 60
+expect coins == 0
+expect bk_coin1 == 0
+expect credit_count == 99
+# coin 2
+hold coin2
+wait_until p2_lamps & 0x800 30
+release coin2
+wait_until p2_lamps !& 0x800 60
+expect coins == 0
+expect bk_coin2 == 0
+# more coins change nothing
+coin 1 5
+coin 2 2
+expect coins == 0
+expect bk_coin1 == 0
+expect bk_coin2 == 0
+expect credit_count == 99
+# service credit
+press service
+wait 30
+expect coins == 0
+expect bk_service == 0
+expect credit_count == 99
+expect scene == 0x0b
+wait 30
+capture coins_start
+quit

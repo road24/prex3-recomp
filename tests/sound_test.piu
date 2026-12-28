@@ -1,0 +1,39 @@
+# Setup > SOUND TEST: SERVICE on the AUDIO row plays the next song and shows
+# its index (#00, #01, ...); on the EFFECT SOUND row it plays the next wave.
+timeout 8000
+wait_scene 0x0b 2400
+wait 30
+press test
+wait_scene 0x12 300
+wait 20
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+expect setup_main_cursor == 5
+press service
+wait_until setup_page == 6 120
+wait 20
+capture sound_test_start
+expect sound_song == -1
+press service
+wait 90
+capture sound_test_song0
+expect sound_song == 0
+press service
+wait 90
+capture sound_test_song1
+expect sound_song == 1
+press test
+wait 10
+press service
+wait 60
+capture sound_test_wave0
+expect sound_wave == 0
+quit

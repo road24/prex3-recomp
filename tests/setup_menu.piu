@@ -1,0 +1,31 @@
+# Setup menu from the start screen: TEST enters it, TEST moves the cursor
+# over all 9 entries (drawing every label), SERVICE on EXIT leaves it.
+timeout 6000
+wait_scene 0x0b 2400
+wait 30
+press test
+wait_scene 0x12 300
+wait 30
+capture setup_menu
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+capture setup_menu_exit
+dump
+press service
+wait_scene_not 0x12 300
+dump
+quit

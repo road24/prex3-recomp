@@ -1,0 +1,132 @@
+# Every setup submenu: enter it from the main page, let it draw, leave it.
+# Pages 1-3 and 8 exit with SERVICE; 4-6 need the cursor on their EXIT entry
+# first (TEST moves it); on 7 (bookkeeping) SERVICE opens the clear-data
+# confirmation (page 10, cursor on "no"), SERVICE there returns, TEST+SERVICE
+# exits. Checks the label tables and drawing code of every page.
+timeout 20000
+wait_scene 0x0b 2400
+wait 30
+press test
+wait_scene 0x12 300
+wait 30
+log page 1
+press service
+wait_until setup_page == 1 120
+wait 60
+capture setup_page1
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+log page 2
+press service
+wait_until setup_page == 2 120
+wait 60
+capture setup_page2
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+log page 3
+press service
+wait_until setup_page == 3 120
+wait 60
+capture setup_page3
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+log page 4
+press service
+wait_until setup_page == 4 120
+wait 60
+capture setup_page4
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+log page 5
+press service
+wait_until setup_page == 5 120
+wait 60
+capture setup_page5
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press test
+wait 10
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+log page 6
+press service
+wait_until setup_page == 6 120
+wait 60
+capture setup_page6
+press test
+wait 10
+press test
+wait 10
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+log page 7
+press service
+wait_until setup_page == 7 120
+wait 60
+capture setup_page7
+press service
+wait_until setup_page == 10 120
+wait 30
+capture setup_page10
+press service
+wait_until setup_page == 7 120
+wait 10
+press test
+wait 10
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+log page 8
+press service
+wait_until setup_page == 8 120
+wait 60
+capture setup_page8
+press service
+wait_until setup_page == 0 240
+wait 20
+press test
+wait 15
+expect setup_main_cursor == 8
+press service
+wait_scene_not 0x12 300
+quit

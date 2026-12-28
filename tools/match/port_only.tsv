@@ -1,0 +1,54 @@
+# functions deliberately not matched. NO-ORIGINAL: no address in the EXE. DIVERGENT: the port implements it differently from the original (other APIs).
+# module	function	addr	reason	evidence
+anim_texture	static_init_anim_textures_500	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_key	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_release_keys	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_set_panel	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_set_button	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_release_all	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_port_latch	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_in	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	pad_word	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	eeprom_load	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	io_emu_out	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	eeprom_pins	-	NO-ORIGINAL	no address in tools/functions.tsv
+io_emu	eeprom_save	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip	lockchip_dec_chunk_ports	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip	lockchip_mode	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip	lockchip_show_error_and_hang	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip	lockchip_dec_chunk_self_test	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip_emu	lockchip_emu_dec_chunk	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip_emu	lockchip_step	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip_emu	lockchip_apply_initial_sbox	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip_emu	lockchip_apply_bit_sbox	-	NO-ORIGINAL	no address in tools/functions.tsv
+lockchip_emu	lockchip_comp_sbox_coef	-	NO-ORIGINAL	no address in tools/functions.tsv
+media_player	media_open_memory	-	NO-ORIGINAL	no address in tools/functions.tsv
+name_entry	name_wheel_scale	-	NO-ORIGINAL	no address in tools/functions.tsv
+name_entry	name_wheel_draw_char	-	NO-ORIGINAL	no address in tools/functions.tsv
+play_draw	draw_step_column	-	NO-ORIGINAL	no address in tools/functions.tsv
+play_draw	step_column_translate	-	NO-ORIGINAL	no address in tools/functions.tsv
+play_draw	judgment_popin_scale	-	NO-ORIGINAL	no address in tools/functions.tsv
+sgl_material	static_init_materials_500	-	NO-ORIGINAL	no address in tools/functions.tsv
+step_mode	mirror_rows	-	NO-ORIGINAL	no address in tools/functions.tsv
+winmain	game_event	-	NO-ORIGINAL	no address in tools/functions.tsv
+winmain	timer_1ms	-	NO-ORIGINAL	no address in tools/functions.tsv
+console	console_add_history	0x00405ae0	DIVERGENT	32% of the instructions have a counterpart, 2/4 calls: another implementation
+gl_window	kill_gl_window	0x0041c500	DIVERGENT	4% of the instructions have a counterpart, 1/14 calls: another implementation
+gl_window	init_gl_window	0x0041c620	DIVERGENT	11% of the instructions have a counterpart, 4/35 calls: another implementation
+ioport	open_giveio_device	0x0041cb50	DIVERGENT	6% of the instructions have a counterpart, 0/3 calls: another implementation
+ioport	port_out_byte	0x0041cbb0	DIVERGENT	0% of the instructions have a counterpart, 1/0 calls: another implementation
+ioport	port_in_word	0x0041cbc0	DIVERGENT	0% of the instructions have a counterpart, 1/0 calls: another implementation
+ioport	port_out_word	0x0041cbe0	DIVERGENT	0% of the instructions have a counterpart, 1/0 calls: another implementation
+lockchip	lockchip_dec_chunk	0x0041cd30	DIVERGENT	5% of the instructions have a counterpart, 3/13 calls: another implementation
+log	log_printf_noop	0x00406160	DIVERGENT	9% of the instructions have a counterpart, 1/0 calls: another implementation
+media_player	media_player_dtor	0x0041cf90	DIVERGENT	6% of the instructions have a counterpart, 1/3 calls: another implementation
+media_player	media_get_current_position	0x0041d0f0	DIVERGENT	0% of the instructions have a counterpart, 1/3 calls: another implementation
+media_player	media_poll_complete_event	0x0041d140	DIVERGENT	41% of the instructions have a counterpart, 1/1 calls: another implementation
+media_player	media_stop_and_rewind	0x0041d190	DIVERGENT	20% of the instructions have a counterpart, 1/5 calls: another implementation
+music	open_music_via_temp_file	0x0041d390	DIVERGENT	24% of the instructions have a counterpart, 2/9 calls: another implementation
+play_draw	draw_and_advance_step_rows	0x0040b1e0	DIVERGENT	26% of the instructions have a counterpart, 42/176 calls: another implementation
+stage	lockchip_stage_check	0x00410d60	DIVERGENT	23% of the instructions have a counterpart, 3/8 calls: another implementation
+step_mode	apply_mode_mirror	0x004100a0	DIVERGENT	9% of the instructions have a counterpart, 3/9 calls: another implementation
+system	lockchip_startup_check	0x00404540	DIVERGENT	16% of the instructions have a counterpart, 2/7 calls: another implementation
+winmain	main_window_proc	0x0041de60	DIVERGENT	47% of the instructions have a counterpart, 12/11 calls: another implementation
+winmain	WinMain	0x0041e380	DIVERGENT	30% of the instructions have a counterpart, 14/17 calls: another implementation

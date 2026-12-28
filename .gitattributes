@@ -1,0 +1,2 @@
+assets/Prex3_MK5.iso01.iso filter=lfs diff=lfs merge=lfs -text
+assets/Prex3_MK5.bin filter=lfs diff=lfs merge=lfs -text

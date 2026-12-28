@@ -1,0 +1,15 @@
+LIBRARY dsound.dll
+EXPORTS
+  DirectSoundCreate = proxy_stub_0 @1
+  DirectSoundEnumerateA = proxy_stub_1 @2
+  DirectSoundEnumerateW = proxy_stub_2 @3
+  DllCanUnloadNow = proxy_stub_3 @4 PRIVATE
+  DllGetClassObject = proxy_stub_4 @5 PRIVATE
+  DirectSoundCaptureCreate = proxy_stub_5 @6
+  DirectSoundCaptureEnumerateA = proxy_stub_6 @7
+  DirectSoundCaptureEnumerateW = proxy_stub_7 @8
+  GetDeviceID = proxy_stub_8 @9
+  DirectSoundFullDuplexCreate = proxy_stub_9 @10
+  DirectSoundCreate8 = proxy_stub_10 @11
+  DirectSoundCaptureCreate8 = proxy_stub_11 @12
+  andamiro_mk5 @100

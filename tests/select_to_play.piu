@@ -1,0 +1,20 @@
+# From song select, two center steps pick the song; the stage starts.
+timeout 8000
+wait_scene 0x0b 2400
+coin 1 5
+wait 30
+press p1.cn
+wait_scene 0x25 900
+wait 90
+press p1.cn
+wait 30
+dump
+press p1.cn
+wait_scene 0x0f 1200
+wait 240
+dump
+capture gameplay
+wait 600
+capture gameplay2
+dump
+quit

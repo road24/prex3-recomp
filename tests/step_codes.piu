@@ -1,0 +1,310 @@
+# Step codes on song select. Names from piu-game-docs (game/14-prex3.md):
+# Cancel, Velocity (1x/2x/3x entries = 2x/3x/4x; a 4th gives Random Velocity
+# and a 5th turns it off), Vanish (5-step code once; twice = Nonstep; three
+# times = Vanish + Nonstep; four times = off), Mirror, Random Step, Random
+# Velocity. Two codes the doc does not list: UL DL UR DR DR UL UR DL C sets 0x400
+# Freedom (hides the step zone and the modifier icons during play) and
+# DR DL UR UL DR UR DL UL C sets 0x800 Earthworm (alternating speed).
+# (song_select_feed_step_codes, check_step_codes_p1/p2;
+# tables g_step_codes_9/_5 and g_step_code_reset at 0x004402f0..0x0044032c).
+# Game input bits: 1 DL, 2 DR, 4 CN, 8 UL, 0x10 UR. Each code toggles bits of
+# g_mode_flags (P1) or g_p2_mode_flags (P2): 0x2/0x4/0x8 speed 2x/3x/4x,
+# 0x200 random speed, 0x20 mirror, 0x40 random, 0x10 vanish, 0x80 nonstep,
+# 0x400 Freedom, 0x800 Earthworm. UL/UR also change
+# the channel and DL/DR the song; the codes used here come back to channel 0.
+timeout 12000
+wait_scene 0x0b 2400
+coin 1 10
+wait 30
+press p1.cn
+wait_scene 0x25 900
+wait 90
+expect mode_flags == 0
+# speed code, press 1: ul ur ul ur cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 2
+# speed code, press 2: ul ur ul ur cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 4
+# speed code, press 3: ul ur ul ur cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 8
+# speed code, press 4: ul ur ul ur cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0x200
+# speed code, press 5: ul ur ul ur cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0
+# mirror: dr dl ur ul dr dl ur ul cn
+press p1.dr
+wait 20
+press p1.dl
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.dr
+wait 20
+press p1.dl
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0x20
+# random: ul ur ul ur dl dr dl dr cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0x60
+# Freedom: ul dl ur dr dr ul ur dl cn
+press p1.ul
+wait 20
+press p1.dl
+wait 20
+press p1.ur
+wait 20
+press p1.dr
+wait 20
+press p1.dr
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0x460
+# Earthworm: dr dl ur ul dr ur dl ul cn
+press p1.dr
+wait 20
+press p1.dl
+wait 20
+press p1.ur
+wait 20
+press p1.ul
+wait 20
+press p1.dr
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.ul
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0xc60
+# vanish (5-step toggle, first entry): ul ur dl dr cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0xc70
+# nonstep (second entry: vanish off, nonstep on): ul ur dl dr cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0xce0
+# vanish + nonstep (third entry): ul ur dl dr cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0xcf0
+# off (fourth entry): ul ur dl dr cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0xc60
+dump
+capture codes_select_flags
+# reset all modifiers: dl dr dl dr dl dr
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+expect mode_flags == 0
+# P2 joins with the second credit (center on song select), then enters codes
+# that change only g_p2_mode_flags
+press p2.cn
+wait 30
+expect game_flags & 2
+expect credit_count == 0
+# P2 mirror: dr dl ur ul dr dl ur ul cn
+press p2.dr
+wait 20
+press p2.dl
+wait 20
+press p2.ur
+wait 20
+press p2.ul
+wait 20
+press p2.dr
+wait 20
+press p2.dl
+wait 20
+press p2.ur
+wait 20
+press p2.ul
+wait 20
+press p2.cn
+wait 20
+expect p2_mode_flags == 0x20
+expect mode_flags == 0
+# P2 speed 2x: ul ur ul ur cn
+press p2.ul
+wait 20
+press p2.ur
+wait 20
+press p2.ul
+wait 20
+press p2.ur
+wait 20
+press p2.cn
+wait 20
+expect p2_mode_flags == 0x22
+# P1 Freedom: ul dl ur dr dr ul ur dl cn
+press p1.ul
+wait 20
+press p1.dl
+wait 20
+press p1.ur
+wait 20
+press p1.dr
+wait 20
+press p1.dr
+wait 20
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0x400
+# P1 vanish: ul ur dl dr cn
+press p1.ul
+wait 20
+press p1.ur
+wait 20
+press p1.dl
+wait 20
+press p1.dr
+wait 20
+press p1.cn
+wait 20
+expect mode_flags == 0x410
+expect channel == 0
+dump
+# play with the modifiers on (P1 Freedom + Vanish, P2 mirror + 2x; autoplay)
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+wait 600
+capture codes_play_modifiers
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+expect p1_miss == 0
+quit

@@ -1,0 +1,83 @@
+# Two players (channel 6). P1 joins on the start screen; P2 joins on song
+# select by stepping on its center panel with a credit
+# (song_select_handle_late_join). Joining while P1 is on Half-double, Double
+# or Nightmare moves both to channel 6; with both joined, UL from Normal (and
+# UR from Crazy) also leads to channel 6. Channel 6 uses the Hard list on
+# stages 1-2 and the Crazy list on stages 3-4 (channel6_list_for_stage).
+timeout 30000
+wait_scene 0x0b 2400
+coin 1 10
+wait 30
+press p1.cn
+wait_scene 0x25 900
+wait 90
+expect credit_count == 1
+expect game_flags & 1
+expect game_flags !& 2
+# P1 goes to Double (channel 4), then P2 joins: channel 6, Hard list
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+press p1.ur
+wait 25
+expect channel == 4
+press p2.cn
+wait 60
+expect game_flags & 2
+expect credit_count == 0
+expect channel == 6
+expect list_mode == 1
+capture two_player_select
+dump
+# P2 picks the song and confirms it
+press p2.dr
+wait 25
+expect song_cursor == 1
+press p2.cn
+wait 30
+press p2.cn
+wait_scene 0x0f 1200
+console /autoplay
+wait 600
+capture two_player_stage1
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+expect p1_miss == 0
+expect p2_miss == 0
+expect p2_perfect > 0
+# stage 2: channel 6 is kept; UR goes to Normal, UL back to channel 6
+wait_scene 0x25 3000
+wait 60
+expect channel == 6
+press p1.ur
+wait 25
+expect channel == 0
+press p1.ul
+wait 25
+expect channel == 6
+expect list_mode == 1
+dump
+press p1.cn
+wait 30
+press p1.cn
+wait_scene 0x0f 1200
+console /autoplay
+wait 600
+capture two_player_stage2
+wait_scene_not 0x0f 12000
+console /autoplay
+dump
+expect p2_miss == 0
+# stage 3: channel 6 now uses the Crazy list
+wait_scene 0x25 3000
+wait 60
+expect stage == 2
+expect channel == 6
+expect list_mode == 5
+dump
+capture two_player_select_stage3
+quit
