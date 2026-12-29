@@ -113,6 +113,15 @@ One controller per player. Buttons are named by their label on the Switch.
 
 Minus = TEST (setup menu), Plus = SERVICE (adds a credit).
 
+## Drawing on current hardware
+
+The port is built with `PIU_MODERN_GL`, which holds the fixes that current graphics drivers need. The byte-for-byte
+build never includes them. `make MODERN_GL=0` builds the port without them.
+
+| # | Fix | Without it |
+| --- | --- | --- |
+| 1 | Textures that ask for `GL_CLAMP` use `GL_CLAMP_TO_EDGE` | A dark line where two pictures meet, clearest in fullscreen (the middle of the start screen) |
+
 ## Options
 
 Developer options are read from the environment (desktop) or from a `.env` file in the `/dev` folder (the data folder on desktop, `sdmc:/switch/prex3/` on the Switch), one `NAME=value` per line.

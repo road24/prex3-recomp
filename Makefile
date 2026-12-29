@@ -54,6 +54,9 @@ linux64:
 switch:
 	$(MAKE) PLATFORM=switch
 
+# Fixes for how current graphics drivers draw (see docs/BUILDING.md). MODERN_GL=0 builds without them.
+MODERN_GL     ?= 1
+
 # The decompiled code assumes MSVC 6 semantics: 32-bit time_t, signed char,
 # no strict aliasing, wrapping signed arithmetic (multiplatform-support.md,
 # section 6; char is unsigned by default on ARM).
@@ -82,6 +85,9 @@ endif
 PLAT_INCLUDES := -Isrc/platform $(if $(filter switch,$(PLATFORM)),-Isrc/platform/switch/include)
 INCLUDES      := $(PLAT_INCLUDES) -Isrc/generated -Ithird_party/libpng-1.2.5 -Ithird_party/zlib-1.1.4
 GAME_CFLAGS   := $(CFLAGS_COMMON) $(INCLUDES) -w
+ifeq ($(MODERN_GL),1)
+GAME_CFLAGS   += -DPIU_MODERN_GL
+endif
 ifneq ($(filter linux linux64 switch,$(PLATFORM)),)
 # GCC 14+ makes pointer/integer mismatches errors in C; the decompiled code
 # has some (libpng handles kept in int, time((int *)0)), harmless with 4-byte

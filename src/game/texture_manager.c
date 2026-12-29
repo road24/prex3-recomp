@@ -103,8 +103,19 @@ int tm_load_texture(char *name)
   glPixelStorei(0xcf5,1);
   glGenTextures(1,&g_tm_slots[slot].gl_texture);
   glBindTexture(0xde1,g_tm_slots[slot].gl_texture);
+#ifndef PIU_MODERN_GL
   glTexParameterf(0xde1,0x2802,(float)(uint)g_tm_wrap_mode);
   glTexParameterf(0xde1,0x2803,(float)(uint)g_tm_wrap_mode);
+#else
+  /* PIU_MODERN_GL (set by the Makefile for the port, never for the 1:1 build): with linear filtering, current drivers blend the black border colour into the edge pixels of a GL_CLAMP
+     (0x2900) texture, which draws dark lines where two pieces meet (the start screen's halves at x = 320).
+     GL_CLAMP_TO_EDGE (0x812f) repeats the edge texel instead. */
+  {
+    float wrap = g_tm_wrap_mode == 0x2900 ? (float)0x812f : (float)(uint)g_tm_wrap_mode;
+    glTexParameterf(0xde1,0x2802,wrap);
+    glTexParameterf(0xde1,0x2803,wrap);
+  }
+#endif
   glTexParameteri(0xde1,0x2800,0x2601);
   glTexParameteri(0xde1,0x2801,0x2601);
   switch((char)g_tm_slots[slot].format) {
