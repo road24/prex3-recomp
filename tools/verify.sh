@@ -16,7 +16,7 @@ ident=$(echo "$sum" | sed -n 's/.*IDENT=\([0-9]*\).*/\1/p'); diff=$(echo "$sum" 
 echo "== 3. link: original linker and libraries, then compare the whole file"
 tools/link/build.sh > "$log" 2>&1 || { tail -20 "$log"; echo "FAIL: link build did not run"; exit 1; }
 tail -3 "$log"
-rep="${LINK_WORK:-/mnt/c/msvc-link}/gen/layout_data.report.txt"
+rep="${LINK_WORK:-$PWD/build/link}/gen/layout_data.report.txt"
 echo "== 3b. data: every constant and table byte must come from this source, none from the original"
 for k in FALLBACK PROBLEMS WRONG; do
   n=$(sed -n "s/^## $k.*(\([0-9]*\))\$/\1/p" "$rep" | head -1)

@@ -38,12 +38,17 @@ that differs from the original `PIU32.EXE` in 135 bytes, all accounted for: 116 
 stamp and 15 at the sites of the PC-hack patch. With those three items copied in or applied, the two files are
 identical (md5 `d3a7a2c4373152caa6d496fe12d38cde`).
 
+An unpatched copy of `PIU32.EXE` obtained later (md5 `b25c9c95ea231c9fe7961fa9ee7cf683`) differs from the patched one in
+exactly those 15 bytes. Its md5 is the one recorded for the linked file with only the time stamp and the Rich header
+copied in, so against that copy no patch bytes are needed ([PATCHES.md](PATCHES.md)).
+
 The terms used here and in the other documents:
 
 | Term | Meaning |
 | --- | --- |
 | The original | `PIU32.EXE` as supplied in `bin/PIU32.EXE`, 2 080 768 bytes, md5 `d3a7a2c4373152caa6d496fe12d38cde` ([BRING-YOUR-OWN.md](BRING-YOUR-OWN.md)) |
 | The arcade build | The same program before the PC-hack patch was applied to it. The source in `src/game/` is the arcade build |
+| The unpatched copy | A file of that build, md5 `b25c9c95ea231c9fe7961fa9ee7cf683`, not in this repository ([PATCHES.md](PATCHES.md)) |
 | The PC-hack patch | 20 bytes at 8 sites in the code that the original carries relative to the arcade build, so that it runs on a PC without the lock chip ([PATCHES.md](PATCHES.md)) |
 | The rebuilt executable | What this source links to under `PIU_ORIGINAL` with the original compilers and linker: `PIU32_REBUILT.EXE` |
 | The port | The SDL2 builds made by `make` for Windows, Linux and the Nintendo Switch |
@@ -165,6 +170,8 @@ zero.
    arcade build's bytes.
 
 After these two steps, 0 bytes differ and the file's md5 is `d3a7a2c4373152caa6d496fe12d38cde`, the original's.
+
+After the first step alone the md5 is `b25c9c95ea231c9fe7961fa9ee7cf683`, the unpatched copy's.
 
 This comparison has no masks. Every address operand in the code is compared along with everything else, which is what
 covers items 1 and 3 of the table in section 2.
@@ -306,9 +313,9 @@ libraries, or Ryujinx, which the machine used did not have.
    23 of them, so the bytes do not tell.
 3. Layout independence. The placement of functions and data is fitted to the original, as sections 4 and 5 explain.
 4. Port-only code. The `#else` paths of `PIU_ORIGINAL` are tested by the scenarios and are not compared byte for byte.
-5. The arcade build's behaviour at the 8 patch sites. No unpatched binary was available. The behaviour before the
-   patch (a hang on a failed lock self-test, coin settings stepping up by 1, 5 coins per credit) is recorded in the
-   project notes and cannot be checked from this repository. [PATCHES.md](PATCHES.md) describes a way to settle it.
+5. Where the unpatched copy comes from. It confirms the arcade build's behaviour at the 8 patch sites and matches the
+   md5 recorded for the linked file ([PATCHES.md](PATCHES.md)), and the linked file has been compared
+   with it byte by byte, but how it relates to the file Andamiro shipped is not documented.
 6. The game data (`AUDIO`, `BGA`, `STEP`, `TITLE`, `Stage.cfg`). It is not part of this repository. The loaders are
    exercised by the scenarios with your own copy.
 
@@ -318,7 +325,14 @@ Start from the tag (`git checkout v1.0-exact`). You need the original in `bin/PI
 ([TOOLCHAIN.md](TOOLCHAIN.md)).
 
 ```sh
-tools/fetch_toolchains.sh     # once: the two compilers
+export VC6PP=$PWD/.toolchains/vc6 VC7DIR=$PWD/.toolchains/vc7
+tools/fetch_toolchains.sh     # once, BEFORE the checkout: the tag has an older version of this script
+git checkout v1.0-exact
+# at this tag the scripts default to folders on the Windows drive; keep everything inside the repository instead
+export MATCH_WORK=$PWD/build/match LINK_WORK=$PWD/build/link
+export TMP=$PWD/build/tmp TEMP=$PWD/build/tmp INCLUDE=.
+export WSLENV=TMP/p:TEMP/p:INCLUDE${WSLENV:+:$WSLENV}      # pass these on to the Windows compilers
+mkdir -p build/match build/link build/tmp
 tools/check_inputs.sh         # bin/PIU32.EXE has the expected md5
 tools/verify.sh               # sections 2, 3 and 4: expect PASS (about 1.5 minutes)
 ```

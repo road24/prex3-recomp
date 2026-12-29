@@ -8,7 +8,7 @@
 # 2 the game did not finish the script in time, 3 the game died.
 #
 #   PIU_EXE=<file>       the EXE to run (default bin/PIU32.EXE, the original)
-#   PIU_RUN_DIR=<dir>    run folder on a Windows drive (default /mnt/c/piu-run); the EXE,
+#   PIU_RUN_DIR=<dir>    run folder (default build/run/hooks); the EXE,
 #                        dsound.dll and the game data (assets/PIU) are copied there
 #   PIU_SYMBOLS=<file>   symbol file (default symbols/original.sym; "none" for no file,
 #                        which is what a relinked EXE needs until it has its own)
@@ -20,7 +20,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
-run=${PIU_RUN_DIR:-/mnt/c/piu-run}
+run=${PIU_RUN_DIR:-$(cd "$here/../.." && pwd)/build/run/hooks}
 exe=${PIU_EXE:-$root/bin/PIU32.EXE}
 symbols=${PIU_SYMBOLS:-$here/symbols/original.sym}
 script=$1

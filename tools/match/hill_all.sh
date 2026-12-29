@@ -2,7 +2,7 @@
 # tools/match/hill_all.sh [MAXSCORE] : run hill.py (rewrite search) over every function that does not match yet.
 # Needs a current `build.sh` run (uses out/cur/result.txt). Skips the C++/thiscall modules and unaddressed functions.
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
-W=${MATCH_WORK:-/mnt/c/msvc-match}
+W=${MATCH_WORK:-$ROOT/build/match}
 awk '$4!="IDENT" && $4!="NOADDR" {sub(/\.obj$/,"",$1); print $1, $2}' "$W/out/cur/result.txt" | grep -v '^SUMMARY' |
 while read m f; do
   case " han media_player vsl_model sgl_material anim_texture music log vsl_material vsl_scene system " in *" $m "*) continue;; esac

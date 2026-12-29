@@ -39,7 +39,7 @@ tools/link/loader_check.sh       # starts the EXE in an empty directory, reports
 python3 -I tools/link/exe_compare.py bin/PIU32.EXE $LINK_WORK/PIU32_REBUILT.EXE      # every difference, by region
 ```
 
-Outputs in `$LINK_WORK` (default `/mnt/c/msvc-link`):
+Outputs in `$LINK_WORK` (default `build/link`):
 
 | File | What |
 | --- | --- |

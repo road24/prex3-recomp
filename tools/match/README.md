@@ -17,9 +17,9 @@ Pinned archives come from github.com/maci0/recompile-toolchains (`msvc/<version>
 ```sh
 curl -fsSL -o pp.tar.gz https://codeload.github.com/archaic-msvc/msvc600_sp5_vcpp/tar.gz/762e9382c751613c341daa766f0e22cdeb07152c
 echo "f07b22eef2382fbb901fbef72540c76c163ffc65cdcd9656bc073eacd02d54c5  pp.tar.gz" | sha256sum -c -
-mkdir -p /mnt/c/msvc600pp-test && tar xzf pp.tar.gz --no-same-owner --strip-components=1 -C /mnt/c/msvc600pp-test
-chmod +x /mnt/c/msvc600pp-test/VC98/Bin/*.EXE /mnt/c/msvc600pp-test/VC98/Bin/*.DLL
-cp /mnt/c/msvc600pp-test/Common/MSDev98/Bin/MSPDB60.DLL /mnt/c/msvc600pp-test/VC98/Bin/
+mkdir -p .toolchains/vc6 && tar xzf pp.tar.gz --no-same-owner --strip-components=1 -C .toolchains/vc6
+chmod +x .toolchains/vc6/VC98/Bin/*.EXE .toolchains/vc6/VC98/Bin/*.DLL
+cp .toolchains/vc6/Common/MSDev98/Bin/MSPDB60.DLL .toolchains/vc6/VC98/Bin/
 ```
 Override locations with `VC6PP` and `MATCH_WORK`. VC7.0 (`archaic-msvc/msvc700`) is only needed for `zlib_insncmp.py`.
 

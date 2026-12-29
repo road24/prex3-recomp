@@ -18,7 +18,7 @@ definitions, the decision rules and their justification. Read-only: needs the .o
 import bisect, collections, difflib, json, os, re, struct, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-WORK = os.environ.get('MATCH_WORK', '/mnt/c/msvc-match')
+WORK = os.environ.get('MATCH_WORK', ROOT + '/build/match')
 EXE = ROOT + '/bin/PIU32.EXE'
 CXX = set("han media_player vsl_model sgl_material anim_texture music log vsl_material vsl_scene system".split())
 

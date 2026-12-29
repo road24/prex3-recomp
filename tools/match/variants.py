@@ -9,7 +9,7 @@ import os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 file_, addr, module, func = sys.argv[1:5]; variants = sys.argv[5:]
-base = os.environ.get('MATCH_WORK', '/mnt/c/msvc-match')
+base = os.environ.get('MATCH_WORK', ROOT + '/build/match')
 
 def run(k):
     d = tempfile.mkdtemp(prefix='variant%d_' % k, dir=os.environ.get('TMPDIR', '/tmp'))

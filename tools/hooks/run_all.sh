@@ -8,7 +8,7 @@
 #   PIU_NULLPACK=1 (with --rebuilt and LINK_WORK of a LINK_DEFS=/DPIU_NULLPACK link): the EXE is free play, as the patched
 #               bin/PIU32.EXE; tests/freeplay/<name>.piu replaces tests/<name>.piu where it exists (8 scenarios).
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
-work=${LINK_WORK:-/mnt/c/msvc-link}
+work=${LINK_WORK:-$root/build/link}
 if [ "$1" = --rebuilt ]; then
   shift
   [ -f "$work/PIU32_REBUILT.EXE" ] || "$root/tools/link/build.sh" >/dev/null

@@ -9,6 +9,9 @@ build/
 # Downloaded by tools/fetch_sdl2.sh
 third_party/SDL2-*/
 
+# Compilers downloaded by tools/fetch_toolchains.sh
+.toolchains/
+
 # Python bytecode
 __pycache__/
 *.pyc

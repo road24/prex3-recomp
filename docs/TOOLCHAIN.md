@@ -33,11 +33,13 @@ The licensing of these archives is the concern of their publishers. This reposit
 ## Running them
 
 1. WSL2 on Windows is the supported setup. WSL2 starts Windows `.exe` files directly, so neither Wine nor a container
-   is needed. The compilers must live on the Windows drive (default `/mnt/c/msvc600pp-test` and
-   `/mnt/c/msvc700-test`, override with `VC6PP` and `VC7DIR`), because a Windows program cannot see Linux-only paths
-   such as `/tmp`.
-2. The build scripts copy `src/` to a work directory on the Windows drive and compile there: `MATCH_WORK` (default
-   `/mnt/c/msvc-match`) and `LINK_WORK` (default `/mnt/c/msvc-link`). They never write into `src/`.
+   is needed. The compilers are installed inside the repository (default `.toolchains/vc6` and
+   `.toolchains/vc7`, override with `VC6PP` and `VC7DIR`). Linux folders are case-sensitive, so
+   `tools/fetch_toolchains.sh` adds copies of the compiler files under the other spellings. At the tag `v1.0-exact`,
+   `tools/verify.sh` has passed with everything inside the repository, with `INCLUDE=.` set as the README shows. The
+   current scripts have not been run that way.
+2. The build scripts copy `src/` to a work directory and compile there: `MATCH_WORK` (default `build/match`) and
+   `LINK_WORK` (default `build/link`). They never write into `src/`.
 3. The archives carry no execute bit. `fetch_toolchains.sh` sets it and copies `MSPDB60.DLL` next to `CL.EXE`.
 4. On Linux or macOS without WSL you would need a Windows machine or Wine. Wine was not used for this project and is
    untested.

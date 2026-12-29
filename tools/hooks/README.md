@@ -28,7 +28,7 @@ PIU_FOCUS=1 tools/hooks/run_hooked.sh "" 600              # 10 minutes with the 
 PIU_EXE=path/to/relinked.exe PIU_SYMBOLS=none tools/hooks/run_hooked.sh tools/hooks/scenarios/boot_poll.piu
 ```
 
-It copies the EXE, the DLL and `assets/PIU` into `/mnt/c/piu-run` (`PIU_RUN_DIR`), writes `piuhook.cfg` there and starts the game with PowerShell. The header of the script lists its variables.
+It copies the EXE, the DLL and `assets/PIU` into `build/run/hooks` (`PIU_RUN_DIR`), writes `piuhook.cfg` there and starts the game with PowerShell. The header of the script lists its variables.
 
 ## What the hook does
 

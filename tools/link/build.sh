@@ -5,13 +5,13 @@
 # linker's output, and $LINK_WORK/PIU32_REBUILT.pchack.EXE = that file + the original's link time and Rich header
 # (patch_pe_header.py, a COPY) + the PC-hack patch (apply_pchack.py), which is byte-identical to bin/PIU32.EXE.
 # See tools/link/README.md.
-# Everything happens in $LINK_WORK (default /mnt/c/msvc-link); nothing under tools/match or its work dir is written
+# Everything happens in $LINK_WORK (default build/link); nothing under tools/match or its work dir is written
 # (tools/match/shim is read, tools/match/modmatch.py is run read-only as a check).
 # Environment: VC6PP, VC7DIR (toolchains), LINK_WORK, LINK_ROOT (source root), LINK_JOBS.
 # zlib and libpng are compiled once; delete $LINK_WORK/obj/zlib and $LINK_WORK/obj/png to recompile them.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); LD="$HERE/layout_data"; ROOT=${LINK_ROOT:-$(cd "$HERE/../.." && pwd)}
-VC6=${VC6PP:-/mnt/c/msvc600pp-test}; VC7=${VC7DIR:-/mnt/c/msvc700-test}; WORK=${LINK_WORK:-/mnt/c/msvc-link}
+VC6=${VC6PP:-$ROOT/.toolchains/vc6}; VC7=${VC7DIR:-$ROOT/.toolchains/vc7}; WORK=${LINK_WORK:-$ROOT/build/link}
 SHIM="$ROOT/tools/match/shim"
 [ -x "$VC6/VC98/Bin/CL.EXE" ] || { echo "VC6 SP5 PP not found at $VC6 (see tools/match/README.md)"; exit 2; }
 VC7CL=$(ls "$VC7"/Vc7/bin/cl.exe "$VC7"/Vc7/bin/CL.EXE 2>/dev/null | head -1)

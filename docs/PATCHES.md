@@ -27,39 +27,52 @@ first and stops if a site does not hold the arcade build's bytes. `tools/match/m
 
 Sites 1 to 3 replace a 5-byte `call` with `mov eax,1`, so the check reports success without running.
 
+## The unpatched executable
+
+An unpatched copy of `PIU32.EXE` was obtained after the source was tagged. It is not part of this repository.
+
+| # | Property | Unpatched copy | `bin/PIU32.EXE` (patched) |
+| --- | --- | --- | --- |
+| 1 | Size | 2 080 768 bytes | 2 080 768 bytes |
+| 2 | md5 | `b25c9c95ea231c9fe7961fa9ee7cf683` | `d3a7a2c4373152caa6d496fe12d38cde` |
+| 3 | Link time stamp | `0x3f3ad685` | `0x3f3ad685` |
+
+The two files differ in 15 bytes, all at the patch sites above (20 bytes are patched, and 5 of them already had the
+value the patch writes). The headers, the Rich header and every other byte are equal.
+
 ## Behaviour of the arcade build
 
-No unpatched binary was available. What the arcade build did at these sites is recorded in the project notes and is
-not independently verified here:
+These bytes are read from the unpatched copy:
 
-1. A failed lock chip self-test makes the game hang (`lockchip_show_error_and_hang`).
-2. The coin setting steps up by 1 (`inc al`) when it is changed in the setup menu.
-3. The default for COIN1 is 5 coins per credit.
-4. COIN2 is "credits per coin" (the setup menu prints `"%d CREDITS / 1 COIN"`), with a default of 1, cycling from 1 to
-   9 and wrapping to 1.
+| # | Site | What the unpatched copy does |
+| --- | --- | --- |
+| 1 | `0x00404543`, `0x00410d60`, `0x00417a06` | Calls `lockchip_self_test` (`0x0041ce80`) |
+| 2 | `0x004174bd` | Stores 5 as the default for COIN1 (coins per credit) and 1 for COIN2 (credits per coin) |
+| 3 | `0x00418871`, `0x0041888c` | Steps the COIN1 and COIN2 settings up with `inc al` |
+| 4 | `0x0041889d` | Wraps COIN2 back to 1 |
 
-The code agrees with all four. The wrap and the menu strings are in `setup.c`. That agreement is the evidence that the
-source keeps the arcade behaviour.
+This confirms what the source already did: the arcade behaviour had been reconstructed from the code and the project
+notes before the unpatched copy was available. That a failed self-test hangs the game comes from the code that follows
+the call (`lockchip_show_error_and_hang`).
 
-## A lead: the backup file
+## The source builds the unpatched executable
 
-The project notes record a backup copy of the file, `PIU32.EXE.bak` (`850-MK5-PC-HACK`), whose md5 begins `b25c9c95`,
-and a 15-byte `PIU32.dif` between it and `bin/PIU32.EXE`.
-
-The file that this source links to, with only the time stamp and the Rich header of `bin/PIU32.EXE` copied in and no
-patch bytes, has this md5:
+The file that this source links to at the tag `v1.0-exact`, with only the time stamp and the Rich header of
+`bin/PIU32.EXE` copied in and no patch bytes, was recorded with this md5 before the unpatched copy was available:
 
 ```text
 b25c9c95ea231c9fe7961fa9ee7cf683
 ```
 
-The `.bak` file is not part of this repository and its full md5 was not recorded, so this is a lead and not a result.
-If you have that file and `md5sum PIU32.EXE.bak` gives the value above, then the unpatched build this source produces
-is a real file that exists, byte for byte, and the PC-hack patch is exactly the 15 differing bytes. Nothing about the
-patch would then be left unexplained.
+That is the md5 of the unpatched copy. So the source builds that file byte for byte, apart from the time stamp and the
+Rich header, which are the same in the patched and unpatched files, and the PC-hack patch is exactly the 15 differing
+bytes. The link was then repeated from the tag and the two files compared with `cmp`: they are identical.
 
-To produce the file, run `tools/link/build.sh`, make a copy of `PIU32_REBUILT.EXE`, and run
-`python3 -I tools/link/patch_pe_header.py bin/PIU32.EXE $LINK_WORK/PIU32_REBUILT.EXE` on the copy.
+To produce the file, run `tools/link/build.sh`, make a copy of `PIU32_REBUILT.EXE`, run
+`python3 -I tools/link/patch_pe_header.py bin/PIU32.EXE $LINK_WORK/PIU32_REBUILT.EXE` on the copy, and compare its md5
+with the value above.
+
+What the copy does not show is how it relates to the file Andamiro shipped: its origin is not documented here.
 
 ## How the build handles the patch
 

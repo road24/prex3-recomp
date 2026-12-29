@@ -2,15 +2,15 @@
 # tools/match/build.sh [-f "CFLAGS"] [-o OUTNAME] [module ...]
 # Compile src/game modules with the ORIGINAL compiler (VC6 SP5 Processor Pack: c2 12.00.9044) and compare every
 # function with PIU32.EXE (relocation sites masked). See tools/match/README.md for the toolchain setup.
-# The compiler is a Windows exe and cannot see /tmp, so the tree is copied to $MATCH_WORK (default /mnt/c/msvc-match)
+# The compiler is a Windows exe and cannot see /tmp, so the tree is copied to $MATCH_WORK (default build/match)
 # with VC6 compatibility edits applied to the COPY only (long long -> __int64, static asserts as typedefs).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=${MATCH_ROOT:-$(cd "$HERE/../.." && pwd)}
-VC6=${VC6PP:-/mnt/c/msvc600pp-test}; WORK=${MATCH_WORK:-/mnt/c/msvc-match}
+VC6=${VC6PP:-$ROOT/.toolchains/vc6}; WORK=${MATCH_WORK:-$ROOT/build/match}
 FLAGS="/O2"; OUT=cur
 while getopts f:o: o; do case $o in f) FLAGS=$OPTARG;; o) OUT=$OPTARG;; esac; done; shift $((OPTIND-1))
 [ -x "$VC6/VC98/Bin/CL.EXE" ] || { echo "VC6 SP5 PP not found at $VC6 (see tools/match/README.md)"; exit 2; }
-WW=$(wslpath -w "$WORK"); WV=$(wslpath -w "$VC6")
+mkdir -p "$WORK"; WW=$(wslpath -w "$WORK"); WV=$(wslpath -w "$VC6")
 mkdir -p "$WORK/tree" "$WORK/out/$OUT"; [ $# -eq 0 ] && rm -f "$WORK/out/$OUT"/*.obj || for m in "$@"; do rm -f "$WORK/out/$OUT/$m.obj"; done
 rsync -a --delete --exclude '*.o' "$ROOT/src/" "$WORK/tree/src/"
 rsync -a "$ROOT/third_party/libpng-1.2.5" "$ROOT/third_party/zlib-1.1.4" "$WORK/tree/third_party/" 2>/dev/null || { mkdir -p "$WORK/tree/third_party"; rsync -a "$ROOT/third_party/libpng-1.2.5" "$ROOT/third_party/zlib-1.1.4" "$WORK/tree/third_party/"; }

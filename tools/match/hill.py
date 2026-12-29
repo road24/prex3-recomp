@@ -20,7 +20,7 @@ import difflib, os, re, subprocess, sys, shutil
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-VC6 = os.environ.get('VC6PP', '/mnt/c/msvc600pp-test'); WORK = os.environ.get('MATCH_WORK', '/mnt/c/msvc-match')
+VC6 = os.environ.get('VC6PP', ROOT + '/.toolchains/vc6'); WORK = os.environ.get('MATCH_WORK', ROOT + '/build/match')
 FLAGS = os.environ.get('MATCH_FLAGS', '/O2')
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]

@@ -3,7 +3,7 @@
 Branch targets and relocated operands are normalised, so only real differences are listed."""
 import os, re, subprocess, sys, difflib
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-W = os.environ.get('MATCH_WORK', '/mnt/c/msvc-match'); mod, fn = sys.argv[1], sys.argv[2]; out = sys.argv[3] if len(sys.argv) > 3 else 'cur'
+W = os.environ.get('MATCH_WORK', ROOT + '/build/match'); mod, fn = sys.argv[1], sys.argv[2]; out = sys.argv[3] if len(sys.argv) > 3 else 'cur'
 addr = None
 for ln in open('%s/out/%s/result.txt' % (W, out)):
     p = ln.split()

@@ -9,7 +9,7 @@ import sys, re, struct, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from coff import Coff, archive_members
 from pe import PE
-W = sys.argv[2]; VCLIB = sys.argv[3] if len(sys.argv) > 3 else '/mnt/c/msvc600pp-test/VC98/Lib'
+W = sys.argv[2]; VCLIB = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '.toolchains', 'vc6', 'VC98', 'Lib')
 o = PE(sys.argv[1])
 n, a0, vs, rs, rp = o.sec('.text'); im = o.d[rp:rp+rs]
 used = []

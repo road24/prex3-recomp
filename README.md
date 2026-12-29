@@ -49,12 +49,21 @@ apart from three things:
 * A block of metadata the build tools leave in the file header.
 * A 20-byte patch: the executable we used was modified to allow it to run on a PC instead of MK5 hardware.
 
+We later obtained a copy without that patch. It differs from the patched one only where the patch is, and it matches
+the checksum recorded for our build with just the first two items filled in.
+
 That exact state of the source is kept under the tag `v1.0-exact`. If you want to rebuild the byte-for-byte copy, check
 it out:
 
 ```sh
+export VC6PP=$PWD/.toolchains/vc6 VC7DIR=$PWD/.toolchains/vc7
+tools/fetch_toolchains.sh     # once, BEFORE the checkout: the tag has an older version of this script
 git checkout v1.0-exact
-tools/fetch_toolchains.sh     # once: the two Microsoft compilers
+# at this tag the scripts default to folders on the Windows drive; keep everything inside the repository instead
+export MATCH_WORK=$PWD/build/match LINK_WORK=$PWD/build/link
+export TMP=$PWD/build/tmp TEMP=$PWD/build/tmp INCLUDE=.
+export WSLENV=TMP/p:TEMP/p:INCLUDE${WSLENV:+:$WSLENV}      # pass these on to the Windows compilers
+mkdir -p build/match build/link build/tmp
 tools/verify.sh               # builds it and compares it with your PIU32.EXE
 ```
 
