@@ -1,11 +1,24 @@
-# Matching triage: metrics and decision rules
+# Matching triage (historical): metrics and decision rules
 
 `tools/match/triage.py` measures how each function of a `build.sh` run differs from `PIU32.EXE` and says whether
 to work on it now, later, or not at all. This file defines the metrics and justifies the rules with data.
 
-All numbers below are from build `cur` of 2026-12-26 21:08 (420 functions, 217 identical).
+The matching work these rules steered is finished (see [README.md](README.md)). The counts, module lists and "empty
+today" remarks below describe the build they were measured on, not the current source.
+
+`cur` and `ob` are the names of two build snapshots. All numbers below are from build `cur` of 2026-12-26 21:08 (420 functions, 217 identical).
 Thresholds are calibrated on one work session: build `ob` (19:52) against `cur`, in which 31 of 201
 non-identical functions became identical. Reproduce with `triage.py --hist` and `triage.py --calib ob`.
+
+## Terms
+
+| # | Term | Meaning |
+| --- | --- | --- |
+| 1 | Identical, `IDENT` | The function compiles to the original's bytes, ignoring address fields |
+| 2 | Tier | A, B or C: how alike the two functions are in the calls they make and in their structure |
+| 3 | `W` | The number of instructions that differ |
+| 4 | Lever | What would have to change to remove a difference: toolchain, register allocation, source form, meaning, or unknown |
+| 5 | Verdict | The label that says whether to work on a function now, later or not at all |
 
 ## What the data says
 
@@ -127,7 +140,7 @@ Rules are applied in this order.
 What each verdict asks for:
 
 - `TRY-MANUAL`: one analyst pass with `triage.py --explain`. Start with the F and S sites; A sites often follow.
-- `TRY-AUTO`: run `hill.py`. Empty today. `triage.py` also lists the functions where `hill.py` can lower `W`
+- `TRY-AUTO`: run `hill.py`. It was empty at that build. `triage.py` also lists the functions where `hill.py` can lower `W`
   without finishing (`result_screen_frame`: 64 of 184, 22 CMPFORM sites).
 - `SECOND-PASS`: the block structure differs (an inlined loop, a `switch`, an early return). Do these after tier A.
 - `REVIEW-CALLS`: read the one or two differing calls against the original. Decide whether the port is wrong,

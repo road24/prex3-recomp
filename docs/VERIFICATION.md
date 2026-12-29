@@ -62,7 +62,7 @@ Two results follow from the checks below.
    comparison. Since the bytes are equal, the program behaves as the original does.
 2. The port behaves like the original in 17 scripted scenarios. The port replaces the Windows, OpenGL, DirectSound and
    arcade hardware code with SDL2 and a software I/O board, so it cannot be byte-identical. This result is tested, not
-   proven, and only the Windows build of the port was run.
+   proven, and it was run on the Windows and Linux builds of the port (section 6).
 
 Three things are copied or written into the rebuilt executable instead of coming from the compiler and linker: the
 time stamp, the Rich header and the PC-hack patch. Section 5 lists them with everything else the build takes from the
@@ -279,7 +279,7 @@ Byte equality already implies that the rebuilt executable behaves as the origina
 the builds that are not byte-identical:
 
 1. The port (`make`, `make linux`, `make linux64`, `make switch`) replaces Windows, DirectSound, OpenGL and the arcade
-   I/O with SDL2 and a software I/O board. It runs the 17 scripts in `tests/*.piu`.
+   I/O with SDL2 and a software I/O board. The 17 scripts in `tests/*.piu` test it.
 2. A `PIU_NULLPACK` build ([PATCHES.md](PATCHES.md)) reproduces the patched behaviour from source. Its scripts are
    `tests/*.piu` with eight free-play variants from `tests/freeplay/`.
 3. The original itself runs the scripts through `tools/hooks`, a proxy `dsound.dll` that emulates the I/O board. The
@@ -295,13 +295,14 @@ run on the tagged source and again on the current one:
 | 1 | The original, `bin/PIU32.EXE` (patched, free play), under the hook harness | `tests/*.piu`, with the 8 free-play variants from `tests/freeplay/` | 17 of 17 pass |
 | 2 | The port's Windows build (`build/piu32.exe`, MinGW), run with `tools/run_test_windows.sh` | `tests/*.piu` | 17 of 17 pass |
 | 3 | An executable linked from this source with `PIU_NULLPACK`, under the hook harness | 9 unchanged scripts and the 8 free-play variants | 17 of 17 pass |
+| 4 | The port's Linux builds (`build/linux64/piu32` and the 32-bit one), run in Ubuntu 26.04 containers with the data of the unpatched copy and `PIU_LOCKCHIP=prex3` | `tests/*.piu` | 17 of 17 pass on each |
 
 Rows 1 and 3 are the evidence that `PIU_NULLPACK` behaves like the patched original: the same free-play scripts pass
-on the original and on the file built from source. Row 2 is the evidence for the port's replacement of the Windows,
-OpenGL, DirectSound and arcade I/O code, for the Windows build only.
+on the original and on the file built from source. Rows 2 and 4 are the evidence for the port's replacement of the Windows,
+OpenGL, DirectSound and arcade I/O code, for the Windows and Linux builds.
 
-Native Linux (32 and 64 bit) and the Switch emulator were not run. They need SDL2 development packages and 32-bit
-libraries, or Ryujinx, which the machine used did not have.
+The Switch build was compiled and not run. The Linux runs used a virtual display, software rendering and no audio
+device.
 
 ## 7. What is not established
 

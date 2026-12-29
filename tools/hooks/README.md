@@ -95,8 +95,9 @@ It also lists every file the game could not open, which shows missing data. `piu
 
 Differences from the port's driver:
 
-- **Variables.** The hook knows no address, so only `frame`, `ms`, `p1_lamps`, `p2_lamps` and `post` are built in. Game variables come from a symbol file (`PIU_SYMBOLS`) with lines `name = 0xADDRESS [u8|u16|u32|i8|i16|i32]`. `symbols/original.sym` has 22 variables of the original EXE (`scene`, `coins`, `stage`, `channel`, `game_flags`, ...). A relinked EXE needs its own file, from its map. `wait_scene` needs `scene`. A command that uses an unknown variable fails.
-- **Not available:** `console` (it calls a function of the game), and the variables the port computes with game functions or structures (`credits`, `credit_count`, `song_cursor`, `song_number`, `scene_timer`, `p1_gauge`, ...). They can be added to a symbol file when they are plain globals.
+- **Variables.** The hook knows no address, so only `frame`, `ms`, `p1_lamps`, `p2_lamps` and `post` are built in. Game variables come from a symbol file (`PIU_SYMBOLS`) with lines `name = 0xADDRESS [u8|u16|u32|i8|i16|i32]`. `symbols/original.sym` has 39 variables of the original EXE (`scene`, `coins`, `stage`, `channel`, `game_flags`, ...) and 5 helper symbols whose names start with `_`. A relinked EXE needs its own file, from its map. `wait_scene` needs `scene`. A command that uses an unknown variable fails.
+- **Partly available:** `console` accepts only `/autoplay`, because the hook does not call functions of the game. `credits`, `credit_count`, `song_cursor` and `song_number` are computed in `script.c` from helper symbols in the symbol file.
+- **Not available:** the other variables that the port computes with game functions or structures (`scene_timer`, `p1_gauge`, ...). They can be added to a symbol file when they are plain globals.
 - **Added:** `wait_ms N`.
 - `key` posts `WM_KEYDOWN`/`WM_KEYUP` to the game window and also presses the pad or switch the key is mapped to.
 - `capture NAME` writes `cap\NAME.TGA` next to the EXE, read from the back buffer just before the swap.
@@ -118,21 +119,34 @@ Differences from the port's driver:
 
 ## Sources and licenses
 
-- **[pumpitupdev/andamiro_mk5](https://github.com/pumpitupdev/andamiro_mk5)** (commit `7b79541`, 2021-07-29, by BatteryShark): the design this DLL is adapted from. It traps the privileged `in`/`out` instructions in an exception handler and answers them from a model of the MK5 board (`ioport_windows.c`, `am030614.c`, `at93c86.c`, `keyboardio.c`, `mk5.c`). The port map, the lock/EEPROM split on port `0x2ae` by the high byte, the `EEPROM_PATH` variable and the exported `andamiro_mk5` symbol come from it. Its `cat702.c` lock chip model and `CAT702_KEY` are left out on purpose. **The repository has no license file**, so its terms are not stated; decide whether that is acceptable before distributing this DLL.
+- **[pumpitupdev/andamiro_mk5](https://github.com/pumpitupdev/andamiro_mk5)** (commit `7b79541`, 2021-07-29, by BatteryShark): the design this DLL is adapted from. It traps the privileged `in`/`out` instructions in an exception handler and answers them from a model of the MK5 board (`ioport_windows.c`, `am030614.c`, `at93c86.c`, `keyboardio.c`, `mk5.c`). The port map, the lock/EEPROM split on port `0x2ae` by the high byte, the `EEPROM_PATH` variable and the exported `andamiro_mk5` symbol come from it. Its `cat702.c` lock chip model and `CAT702_KEY` are left out on purpose. **The repository has no license file**, so its terms are not stated. The `LICENSE` of this repository does not cover the parts derived from it.
 - **[road24/mk5-loader](https://github.com/road24/mk5-loader)** (MIT, (c) 2019 ROAD24): the 93C86 state machine (through `src/game/io_emu.c`, which follows its `iohook`), the `dsound.dll` loading idea, the `\\.\giveio` bypass and the `.AUD` overlapped-read fix, redone here without addresses.
 - **`src/game/io_emu.c`, `src/game/autotest.c`** (this repository): the board semantics and the script format.
 
 ## Running the relinked EXE (tools/link)
 
-`tools/hooks/run_all.sh --rebuilt` links the EXE (`tools/link/build.sh`), skips the lock self-test
-(`tools/link/patch_nolock.py`: `lockchip_self_test` becomes `mov eax,1; ret`, found through the map, equal in effect to the
-PC-hack's three call-site patches) and runs every `tests/*.piu` with a symbol file generated from the map (`mksym.py`;
-initialised variables are not at their original addresses in the relinked EXE). Result on the 17 scenarios: all PASS.
-The original (PC-hack, free play) EXE fails the scenarios that expect credits (`credit_count` is 99) and `attract_loop`,
-`full_game_doubles` and `stage_fail` (scene wait timing); the rest agree.
-Computed script variables (`credits`, `credit_count`, `song_cursor`, `song_number`) are derived in `script.c` from the helper
-symbols `_coin1 _event _coin_units _cursors _list`; `console /autoplay` toggles the `autoplay` symbol; other `console` commands
-are not available.
+The link step works only on the source tagged `v1.0-exact`, so check that tag out before using `--rebuilt`.
+
+`tools/hooks/run_all.sh --rebuilt` does three things:
+
+1. Links the EXE (`tools/link/build.sh`).
+2. Skips the lock self-test (`tools/link/patch_nolock.py`): `lockchip_self_test` becomes `mov eax,1; ret`. The function is
+   found through the map, and the effect equals the PC-hack's three call-site patches.
+3. Runs every `tests/*.piu` with a symbol file generated from the map (`mksym.py`), because initialised variables are not
+   at their original addresses in the relinked EXE.
+
+Result on the 17 scenarios: all PASS.
+
+The original (PC-hack, free play) EXE fails some of them, and agrees on the rest:
+
+1. The scenarios that expect credits (`credit_count` is 99).
+2. `attract_loop`, `full_game_doubles` and `stage_fail` (scene wait timing).
+
+Script variables that are not plain memory are handled this way:
+
+1. `credits`, `credit_count`, `song_cursor` and `song_number` are computed in `script.c` from the helper symbols `_coin1`,
+   `_event`, `_coin_units`, `_cursors` and `_list`.
+2. `console /autoplay` toggles the `autoplay` symbol. Other `console` commands are not available.
 
 ### Free play (PIU_NULLPACK)
 

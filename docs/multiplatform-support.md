@@ -11,12 +11,12 @@ The rules that platform code in the port follows. Read them before adding a plat
 * **Abstract the Environment:** Shared code never calls `getenv()`. Options and developer switches are read with `plat_getenv()` (see section 5), because consoles have no process environment.
 
 ### What counts as shared code
-* **Shared code:** `src/game/` (the decompiled game and the rebuild's own game-side tools such as `autotest.c`, `io_emu.c`, `debug_hooks.c`) and `src/generated/`.
+* **Shared code:** `src/game/` (the decompiled game and the rebuild's own game-side tools such as `autotest.c`, `io_emu.c`, `debug_hooks.cpp`) and `src/generated/`.
 * **Platform code:** `src/platform/`. It may use preprocessor conditionals and platform headers. This includes `win32_compat.h`, the header that gives shared code the Win32/DirectX/MSVC names it uses: its conditionals are platform code even though shared code includes it.
 
 ## 2. Virtual File System (VFS) Support
 
-We have introduced VFS path support. You can add platform-specific layers and common-code conventions, provided the paths can be fully resolved across all target platforms.
+The port reads and writes files through a virtual file system (VFS): the game uses the same paths everywhere, and each platform decides which real folders they point to. You can add platform-specific layers and common-code conventions, provided the paths can be fully resolved across all target platforms.
 
 ### Prefixed Directories & Mount Points
 * **Root Folders:** Every mount point acts as a folder under root fs `/`. Mount points are single top-level names (`/data`, `/save`, `/dev`); there are no nested mount points.
@@ -42,7 +42,7 @@ We have introduced VFS path support. You can add platform-specific layers and co
 * Files the original game wrote next to itself are redirected to the mount for their kind, with a `rebuild:` comment at the change: `eeprom.bin` to `/save`, the F9 screenshots (`.\cap\pr_NNN.TGA`) to `/dev/cap/`.
 
 ### Current Working Directory (CWD)
-* vfs should be able to track the current working directory and `.` and `..` special directories.
+* The VFS tracks the current working directory and understands the `.` and `..` directories.
 * The platform sets the CWD to `/data` before the game starts. The game's own directory changes (`pump_set_dir`) only ever move inside the VFS; the process directory is never changed.
 
 ### Names and text

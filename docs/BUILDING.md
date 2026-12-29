@@ -6,7 +6,8 @@ compilers is a separate procedure, described in [VERIFICATION.md](VERIFICATION.m
 Before the first build, supply `bin/PIU32.EXE` and run `tools/extract_waves.py` (the sound effects are compiled in). To run the
 game, also supply the game data in `assets/PIU`. See [BRING-YOUR-OWN.md](BRING-YOUR-OWN.md).
 
-All builds use the `Makefile` at the top of the repository and Python 3, which turns the sound effects in `assets/wave/` into C data. Each target builds into its own folder under `build/`.
+All builds use the `Makefile` at the top of the repository and need `make` and Python 3. The build runs a Python script that turns
+the sound effects in `assets/wave/` into C data. Each target builds into its own folder under `build/`.
 
 | Command | Output | Platform |
 | --- | --- | --- |
@@ -18,7 +19,7 @@ All builds use the `Makefile` at the top of the repository and Python 3, which t
 
 ## Requirements
 
-The package names are those of Debian/Ubuntu.
+The package names are those of Debian/Ubuntu. Every platform needs `make` and `python3`.
 
 ### Windows (cross-compiled from Linux)
 
@@ -61,6 +62,8 @@ mkdir -p build/linux64/run && cd build/linux64/run
 for f in ../../../assets/PIU/*; do ln -sfn "$f" .; done
 cp ../piu32 . && ./piu32
 ```
+
+On Windows, copy `build/piu32.exe` into a folder that holds the five data items and start it from there.
 
 Under Wine, `tools/run_wine.sh [seconds]` runs `build/piu32.exe` with the data linked from `assets/PIU/`.
 
@@ -131,14 +134,15 @@ Developer options are read from the environment (desktop) or from a `.env` file 
 | `PIU_WINDOW_MODE=0/1/2` | fullscreen at 640x480 / a 640x480 window / borderless over the whole desktop |
 | `PIU_LOG=<file>` | write the game's log (for example `PIU_LOG=/dev/piu.log`) |
 | `PIU_AUDIO_OFFSET_MS=<ms>` | shift the music clock (each platform has a calibrated default) |
-| `PIU_CALIBRATE=1` | measure the audio offset by playing; see `src/game/debug_hooks.c` |
+| `PIU_CALIBRATE=1` | measure the audio offset by playing; see `src/game/debug_hooks.cpp` |
 | `PIU_SCRIPT=<file>` | run a scenario script (`tests/*.piu`) |
+| `PIU_LOCKCHIP=prex3/none` | the lock chip. Unset: fits the unencrypted (null-packed) data. `prex3`: emulated chip, for the original encrypted data. `none`: no chip, the game stops with "Lock Error!!!" |
 
-`src/game/debug_hooks.c` and `src/game/autotest.c` describe the rest.
+`src/game/debug_hooks.cpp` and `src/game/autotest.c` describe the rest.
 
 ## Tests
 
-`tests/*.piu` are scenario scripts for the automation driver (`src/game/autotest.c`): they press pads and buttons through the emulated I/O board and check the game's state. Every target must pass them all. [TEST-HARNESS.md](TEST-HARNESS.md) lists the scripts.
+`tests/*.piu` are scenario scripts for the automation driver (`src/game/autotest.c`): they press pads and buttons through the emulated I/O board and check the game's state. A platform counts as validated when it passes them all; [STATUS.md](STATUS.md) says which ones have. [TEST-HARNESS.md](TEST-HARNESS.md) lists the scripts.
 
 | Command | Runs the suite |
 | --- | --- |

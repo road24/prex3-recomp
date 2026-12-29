@@ -1,6 +1,14 @@
 # Data inside PIU32.EXE
 
-An inventory of the data the game code reads from the original, `PIU32.EXE`: what it is, where it sits and how each kind reaches the source. It was used to decide what had to be emitted as C (or as files) for the rebuild. Addresses are virtual addresses in PIU32.EXE. Sizes were computed from the PE headers and the file bytes. The tables below are emitted as C by `tools/extract_tables.py` (into `src/generated/`); the referenced strings and the zero-initialized globals are defined in `src/generated/piu32_globals.c`, which is maintained by hand; the WAVE resources are extracted to `assets/wave/` by `tools/extract_waves.py`.
+An inventory of the data the game code reads from the original, `PIU32.EXE`: what it is, where it sits and how each kind reaches the source. It was used to decide what had to be written as C, or as files, for the rebuild. Addresses are virtual addresses in PIU32.EXE. Sizes were computed from the PE headers and the file bytes.
+
+| # | Kind of data | How it reaches the source |
+| --- | --- | --- |
+| 1 | The tables listed below | Written as C by `tools/extract_tables.py`, into `src/generated/` |
+| 2 | Strings and zero-initialized globals | Defined in `src/generated/piu32_globals.c`, which is maintained by hand |
+| 3 | WAVE resources (sound effects) | Extracted to `assets/wave/` by `tools/extract_waves.py` |
+
+"BSS" below means the memory that starts as zero and so takes no room in the file.
 
 ## Memory layout
 
@@ -67,13 +75,13 @@ This is the classic 8×4×4 Johab Hangul bitmap font layout.
 | `0x441360` | 48 | port `0x2ae` shadow, `g_window_mode`, `PIXELFORMATDESCRIPTOR` (40 bytes, partly filled at run time) | port I/O, `init_gl_window` |
 | `0x43a500`, `0x43a59c`, `0x43a5a0`, `0x442454`, … | < 64 | small initialized scalars (`g_bga_color_scale` = `g_bga_alpha_scale` = 1.0, `g_scene_state` = 1, `g_dir_suffixes`, current pack handle, a few sgl constants) | various |
 
-### Droppable
+### Lock chip test vectors
 
 | Address | Size | Content | Note |
 | --- | --- | --- | --- |
-| `0x441650` | 3504 | lockchip test vectors: 1700 challenge bytes, 1700 response bytes, 100 lengths | used only by `lockchip_self_test_unused`; could become a unit test for the pumptools replacement |
+| `0x441650` | 3504 | lockchip test vectors: 1700 challenge bytes, 1700 response bytes, 100 lengths | used by `lockchip_self_test`, and by `tools/test_lockchip.sh` to check the port's software chip |
 
-All tables above are named and typed, and the names in this file match the symbols in `src/generated/`. The two blocks first listed as unidentified turned out to be the panel lookup tables used by `judge_player_steps` and the gauge beat-pulse table.
+All tables above are named and typed, and the names in this file match the symbols in `src/generated/`.
 
 ## WAVE resources (extracted to files)
 
@@ -83,7 +91,7 @@ All tables above are named and typed, and the names in this file match the symbo
 
 `init_direct_sound` loads them into `g_wave_sound_buffers[0..34]` through `create_sound_buffer_from_wave`. The buffer slot is not the id order (slot 0 = `0x94`, slot 15 = `0x96`, slot 20 = `0xad`, …; see `init_direct_sound`).
 
-For the port, `load_wave_resource_or_file` needs a new file name per id. Its existing file fallback calls `fopen(name)` with the same `name` it gave `FindResourceA`. That is an integer resource id (`MAKEINTRESOURCE`), not a path, so the fallback cannot work as written.
+In the port the sounds are compiled in as C data (`g_wave_resources`), and `load_wave_resource_or_file` looks them up by id. The original's file fallback calls `fopen(name)` with the same `name` it gave `FindResourceA`. That is an integer resource id (`MAKEINTRESOURCE`), not a path, so the fallback cannot work as written.
 
 ## Totals
 

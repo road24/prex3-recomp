@@ -10,11 +10,29 @@ scripts and describes the two harnesses that run them: one for the original, one
 
 Both need the game data in `assets/PIU` ([BRING-YOUR-OWN.md](BRING-YOUR-OWN.md)).
 
+## Quick start
+
+To test the port, run the whole suite, or build it and run a single script:
+
+```sh
+make test-linux64                                      # Linux, 64-bit: build, then every script
+make linux64 && tools/run_test_native.sh tests/boot_to_start.piu   # one script
+make && tools/run_test_windows.sh tests/boot_to_start.piu   # Windows, from WSL2
+```
+
+With the original encrypted data, put `PIU_LOCKCHIP=prex3` in front of the command on Linux.
+
 ## Scenario scripts
 
 The 17 scripts in `tests/*.piu` act through the I/O board and check the game's state at each step. The format is
-documented at the top of `src/game/autotest.c`. Its commands are `wait`, `press`, `hold`, `sensors`, `coin`, `key`,
-`wait_scene`, `expect VAR OP VALUE`, `capture`, `dump`, `timeout` and `quit`.
+documented at the top of `src/game/autotest.c`. Its commands are:
+
+| # | Group | Commands |
+| --- | --- | --- |
+| 1 | Input | `press`, `hold`, `release`, `key`, `sensors`, `coin` |
+| 2 | Waiting | `wait`, `wait_scene`, `wait_scene_not`, `wait_until` |
+| 3 | Checking and recording | `expect VAR OP VALUE`, `capture`, `dump`, `log` |
+| 4 | Control | `console`, `timeout`, `quit` |
 
 | # | Script | What it follows |
 | --- | --- | --- |
@@ -64,14 +82,15 @@ The settings, the log format and the differences from the port's driver are in `
 ## Reading a result
 
 1. A scenario exits with 0 on `PASS`, 1 on `FAIL <line>: <reason>`, and 2 if it did not finish in time.
-2. The original is patched for free play ([PATCHES.md](PATCHES.md)). It fails the scripts that expect credits and
-   three that wait for the attract scenes that only appear without credits. That is why `tests/freeplay/` exists.
-   These are expected differences, not defects.
+2. The original, `bin/PIU32.EXE`, is patched for free play ([PATCHES.md](PATCHES.md)), so some scripts fail on it: the
+   ones that count credits, and three that wait for attract scenes that only appear when there are no credits. These
+   failures are expected, not defects. `tests/freeplay/` holds versions of the scripts for free play.
 3. The same scripts pass on a rebuilt executable of the arcade build (with the lock check skipped) and, with the
    free-play variants, on a `PIU_NULLPACK` build.
 4. The scripts check game state and take screenshots. They are not a full playthrough of every song.
 
-The results recorded for this release are in section 6 of [VERIFICATION.md](VERIFICATION.md).
+`make test` without a platform runs the Windows build under Wine (`tools/run_test.sh`). The results recorded for this
+release did not use Wine; they are in section 6 of [VERIFICATION.md](VERIFICATION.md).
 
 ## Other tests
 

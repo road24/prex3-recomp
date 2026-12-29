@@ -5,6 +5,13 @@ PC-hack, that lets the game run on a PC with unencrypted data: the lock chip sel
 settings default to free play. The source in `src/game/` is the arcade build. This page lists every place where the
 two differ and says how each is handled.
 
+Two words used throughout:
+
+| # | Word | Meaning |
+| --- | --- | --- |
+| 1 | Lock chip | A copy protection chip on the arcade board, on I/O ports `0x2aa` and `0x2ae`. The game's data is encrypted for it |
+| 2 | Null-packed data | The game data with that encryption removed, so that no chip is needed |
+
 The builds described here use the link step, which works on the source tagged `v1.0-exact`. Check that tag out before
 running them ([VERIFICATION.md](VERIFICATION.md)).
 
@@ -51,28 +58,33 @@ These bytes are read from the unpatched copy:
 | 3 | `0x00418871`, `0x0041888c` | Steps the COIN1 and COIN2 settings up with `inc al` |
 | 4 | `0x0041889d` | Wraps COIN2 back to 1 |
 
-This confirms what the source already did: the arcade behaviour had been reconstructed from the code and the project
-notes before the unpatched copy was available. That a failed self-test hangs the game comes from the code that follows
-the call (`lockchip_show_error_and_hang`).
+This confirms the source, which already had the arcade behaviour: it had been reconstructed from the code before the
+unpatched copy was available. The code after each call shows that a failed self-test hangs the game
+(`lockchip_show_error_and_hang`).
 
 ## The source builds the unpatched executable
 
-The file that this source links to at the tag `v1.0-exact`, with only the time stamp and the Rich header of
-`bin/PIU32.EXE` copied in and no patch bytes, was recorded with this md5 before the unpatched copy was available:
+Take the file that the source links to at the tag `v1.0-exact`, copy in the time stamp and the Rich header from
+`bin/PIU32.EXE`, and write no patch bytes. Its md5 is that of the unpatched copy:
 
 ```text
 b25c9c95ea231c9fe7961fa9ee7cf683
 ```
 
-That is the md5 of the unpatched copy. So the source builds that file byte for byte, apart from the time stamp and the
-Rich header, which are the same in the patched and unpatched files, and the PC-hack patch is exactly the 15 differing
-bytes. The link was then repeated from the tag and the two files compared with `cmp`: they are identical.
+1. This md5 was recorded before the unpatched copy was available.
+2. The link was later repeated from the tag, and the two files were compared with `cmp`: they are identical.
+3. So the source builds that file byte for byte, apart from the time stamp and the Rich header, which are the same in
+   the patched and unpatched files.
+4. The PC-hack patch is therefore exactly the 15 differing bytes.
 
-To produce the file, run `tools/link/build.sh`, make a copy of `PIU32_REBUILT.EXE`, run
-`python3 -I tools/link/patch_pe_header.py bin/PIU32.EXE $LINK_WORK/PIU32_REBUILT.EXE` on the copy, and compare its md5
-with the value above.
+To produce the file yourself:
 
-What the copy does not show is how it relates to the file Andamiro shipped: its origin is not documented here.
+1. Run `tools/link/build.sh`.
+2. Make a copy of `PIU32_REBUILT.EXE`.
+3. Run `python3 -I tools/link/patch_pe_header.py bin/PIU32.EXE <your copy>` on that copy.
+4. Compare its md5 with the value above.
+
+The origin of the unpatched copy is not documented here, so it does not show what file Andamiro shipped.
 
 ## How the build handles the patch
 
@@ -83,8 +95,8 @@ is identical. `tools/link/build.sh` therefore produces two files:
 2. `PIU32_REBUILT.pchack.EXE`, which is the same file with the time stamp, the Rich header and these 20 bytes put in.
 
 Only the second is expected to equal `bin/PIU32.EXE`. The 20 bytes are written by a script, not produced by the
-compiler. That is the limit of "byte for byte", and [VERIFICATION.md](VERIFICATION.md) states it wherever the result
-is quoted.
+compiler. That is a limit of the "byte for byte" claim, and [VERIFICATION.md](VERIFICATION.md) says so where it makes the
+claim.
 
 ## `PIU_NULLPACK`: the patch as source code
 
@@ -112,8 +124,7 @@ differs from the original's because function sizes change, so `apply_pchack.py` 
 
 ## Lock chip
 
-The arcade machine protects its data with a lock chip on I/O ports `0x2aa` and `0x2ae`. The repository deals with it
-in two different ways:
+The repository deals with the lock chip in two different ways:
 
 1. The port contains a software chip, `src/game/lockchip_emu.c`, taken from pumptools (The Unlicense). Its Prex 3
    transform matches all 100 self-test vectors stored in `PIU32.EXE` (`tools/test_lockchip.sh`).

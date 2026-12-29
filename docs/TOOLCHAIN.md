@@ -15,7 +15,7 @@ These two were identified from the original: its Rich header lists build 9044 fo
 ## Install
 
 ```sh
-tools/fetch_toolchains.sh           # downloads, checks SHA-256, installs on the Windows drive
+tools/fetch_toolchains.sh           # downloads, checks SHA-256, installs into .toolchains/
 tools/fetch_toolchains.sh --check   # prints the versions found
 ```
 

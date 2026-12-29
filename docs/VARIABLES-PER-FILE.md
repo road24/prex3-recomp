@@ -392,7 +392,7 @@ All names are the ones used in this repository, not original names. Each file is
 - `g_p2_target_speed`
 - `g_gauge_factor_miss_delta`
 - `g_judge_windows`
-- `g_row_timer_base`
+- `g_row_timer_base_00ed5340`
 - `g_gauge_factor_max`
 - `g_lightmap_row`
 - `g_row_timers`
@@ -516,7 +516,7 @@ All names are the ones used in this repository, not original names. Each file is
 - `g_title_card_name`
 - `g_song_list_count`
 - `g_demo_step_args`
-- `g_song_select_frame_counter`
+- `g_song_select_frame_counter_00ed542c`
 - `g_song_select_last_beep`
 - `g_song_list`
 - `g_song_select_list_frame` (+1 file)

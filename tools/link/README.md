@@ -4,7 +4,10 @@
 `tools/link/build.sh` links those objects, with the original linker and libraries, into an EXE laid out like the
 original.
 
-## Result (2026-12-27)
+**The link works only on the source tagged `v1.0-exact`.** Check that tag out first: the current source has been
+reorganised, and `build.sh` stops at the link step on it.
+
+## Result
 
 `PIU32_REBUILT.EXE`, exactly as VC6 `LINK.EXE` writes it, against `bin/PIU32.EXE`
 (`python3 -I tools/link/exe_compare.py bin/PIU32.EXE $LINK_WORK/PIU32_REBUILT.EXE`, which compares every byte of the two
@@ -132,7 +135,7 @@ no discarded slot                                              68 of 171 slots a
   tried), and the Rich header counts
   176 import members = 171 + 5. So the original's objects named four imports that no linked code used (dead code the
   compiler removed after it had made the symbol, as with `IID_IMediaSeeking`).
-- The `qsort` is the median-of-three one of today's `msvcrt.dll` (the model's `new_qsort`, checked against the DLL
+- The `qsort` is the median-of-three one of a current `msvcrt.dll` (the model's `new_qsort`, checked against the DLL
   with a test program on 120 random arrays). `LINK.EXE` imports `qsort` from `MSVCRT.DLL`, so its output depends on
   the DLL of the machine it runs on; the one of a current Windows gives the original's table.
 
@@ -144,7 +147,7 @@ same `qsort` by (section size, relocation count) and folds neighbours with equal
 (0x004300f7) and dropped the other. Which one survives depends on the number and order of every symbol of the link
 (one more unreferenced small function can flip it). The original's symbol table is not known, so this cannot be
 derived. `build.sh` links with N unreferenced one-byte COMDAT functions (`gen_icfpad.py`)
-for N = 0, 1, 2 ... and keeps the first N for which the map shows `a_map.obj`'s `strncnt` (today N = 1). The padding
+for N = 0, 1, 2 ... and keeps the first N for which the map shows `a_map.obj`'s `strncnt` (N = 1 at the tag). The padding
 functions are dropped by the linker; nothing of them is in the EXE.
 
 The three scalar deleting destructors (`??_GHan`, `??_GLogObject`, `??_GMediaPlayer`) stay COMDAT in the link: the
@@ -168,7 +171,7 @@ and what they confirm:
 | VC6 SP5 PP C compiler 9044 | 13 | 11 are libpng's ten members and `crc32`; **2 C objects of the game** | 49 |
 | VC6 SP5 PP C++ compiler 9044 | 32 | **32 C++ objects of the game** | 11 |
 
-The original game was 32 C++ and 2 C translation units; the repository has 11 C++ and 38 C modules. That is why the
+The original game was 32 C++ and 2 C translation units; this build compiles 11 C++ and 38 C modules. That is why the
 Rich header cannot come out of this link, and why it is copied.
 
 ## What the build does
@@ -212,18 +215,20 @@ Rich header cannot come out of this link, and why it is copied.
 | `strcmpi` | chosen over `stricmp` | the layout proves an old name of `stricmp.obj` was used, not which of the two |
 | DSOUND import library | made here with VC6 LIB | the original's was a DirectX SDK library (Rich header); the linked bytes are equal |
 
-## Source differences the layout proved (2026-12-27)
+## Source forms the layout requires
 
-| File | Change | Evidence |
+The layout only matches when the source is written as follows. Each row gives the form used and why it is needed.
+
+| File | Form used | Evidence |
 | --- | --- | --- |
 | `src/game/music.cpp`, `ioport.c`, `system.cpp`, `exfile.c`, `src/platform/vfs.h`; `console.c`, `font.c`, `respack.c`, `sprite.c`, `stage.c`, `step_mode.c`, `texture_manager.c` | `_unlink`, `_access`, `_getcwd`, `_strlwr`, `_chdir`, `_strcmpi` → `unlink`, `access`, `getcwd`, `strlwr`, `chdir`, `strcmpi` (`win32_compat.h` maps `strcmpi` and `strlwr` for the non-Windows port) | the seven CRT members are loaded in the second visit of `libc.lib` (see "Six C runtime functions"); same call bytes |
 | `src/game/lockchip.c` | `lockchip_mode`, the port's `lockchip_dec_chunk`, `lockchip_dec_chunk_self_test`, `lockchip_show_error_and_hang` are `#ifndef PIU_ORIGINAL` | `static int mode = -1` put 4 bytes into `.data` before zlib's data at 0x00442600 |
 | `src/generated/game_tables.c` | `g_dir_suffixes` = `{ g_empty_string, g_empty_string }` (was `""` twice) | the original's two pointers are 0x00ed080c |
-| `src/generated/game_tables.c`, `.h` | new `char *g_unreferenced_43a4b8 = "LogFile.txt";` | 0x0043a4b8 holds a pointer to the literal that follows it; nothing refers to it. `tools/extract_tables.py` generates this file and does not write these two edits yet |
-| `tools/link/link_shims.c` | removed | `plat_swap_buffers` was only named by the port-only lock code |
+| `src/generated/game_tables.c`, `.h` | new `char *g_unreferenced_43a4b8 = "LogFile.txt";` | 0x0043a4b8 holds a pointer to the literal that follows it; nothing refers to it. `tools/extract_tables.py` generates this file and does not write these two edits |
+| `tools/link/` | no shim object | `plat_swap_buffers` is only named by the port-only lock code |
 
-Found earlier by the code layout: `operator new`/`delete` instead of `malloc`/`free` in three C++ modules, the thunk
-`thunk_sgl_clear_material_table`, two functions Ghidra had merged (`eeprom_wait_ready`, `eeprom_empty_0041c0c0`), case
+The code layout requires these as well: `operator new`/`delete` instead of `malloc`/`free` in three C++ modules, the thunk
+`thunk_sgl_clear_material_table`, two functions that the disassembler had merged (`eeprom_wait_ready`, `eeprom_empty_0041c0c0`), case
 orders (`idle_frame_update`, `main_window_proc`, `song_select_confirm`), operand orders (`png_read_from_memory_callback`,
 `ex_feof`), the CRT calls behind the `vfs_*` names, `credit.c` `0.2f`, the tempo constant of `stage.c`.
 

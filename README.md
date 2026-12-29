@@ -30,12 +30,12 @@ platform needs, the controls and the options.
 
 ## Platforms and status
 
-| Platform | Command | Status |
-| --- | --- | --- |
-| Windows, 32-bit | `make` | Passes all 17 automated test scenarios |
-| Linux, 32-bit | `make linux` | The test scenarios were not run for this release |
-| Linux, 64-bit | `make linux64` | The test scenarios were not run for this release |
-| Nintendo Switch (homebrew) | `make switch` | The test scenarios were not run for this release |
+| Platform | Command | Status | Info |
+| --- | --- | --- | --- |
+| Windows, 32-bit | `make` | Supported | Validated with the test suite |
+| Linux, 32-bit | `make linux` | Supported | Validated with the test suite |
+| Linux, 64-bit | `make linux64` | Supported | Validated with the test suite |
+| Nintendo Switch (homebrew) | `make switch` | Supported | The build compiles; manual validation is pending |
 
 [docs/STATUS.md](docs/STATUS.md) has the details, including what is still open.
 
@@ -49,8 +49,8 @@ apart from three things:
 * A block of metadata the build tools leave in the file header.
 * A 20-byte patch: the executable we used was modified to allow it to run on a PC instead of MK5 hardware.
 
-We later obtained a copy without that patch. It differs from the patched one only where the patch is, and it matches
-the checksum recorded for our build with just the first two items filled in.
+A copy without that patch differs from the patched one only where the patch is, and it matches the checksum recorded for
+the rebuilt program with just the first two items filled in.
 
 That exact state of the source is kept under the tag `v1.0-exact`. If you want to rebuild the byte-for-byte copy, check
 it out:
@@ -66,14 +66,6 @@ export WSLENV=TMP/p:TEMP/p:INCLUDE${WSLENV:+:$WSLENV}      # pass these on to th
 mkdir -p build/match build/link build/tmp
 tools/verify.sh               # builds it and compares it with your PIU32.EXE
 ```
-
-Since that tag the code has been reorganised to be easier to read, and it no longer links into the same file. The 1:1
-result still stands: it was proven on the tagged source, and every one of the game's 473 functions in the current source
-still compiles to the original's instructions.
-
-With the source proven to build 1:1, the port comes next. It is built from that same source, with SDL2 and a software
-I/O board in place of the Windows, graphics, sound and arcade hardware code, and it is validated with functional tests:
-all 17 automated test scenarios pass on its Windows build.
 
 The evidence, the numbers and the limits are in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
@@ -92,13 +84,16 @@ NOTE: A build option, `PIU_NULLPACK`, reproduces the "PC-hack" patch behaviour f
 8. [docs/FINDINGS.md](docs/FINDINGS.md): notes from the analysis of the original program.
 9. [docs/DATA.md](docs/DATA.md): the tables and sounds stored inside the executable.
 10. [docs/multiplatform-support.md](docs/multiplatform-support.md): rules for adding a platform to the port.
+11. [docs/FILE-LAYOUT.md](docs/FILE-LAYOUT.md): how the variables of each original source file were worked out.
+12. [docs/VARIABLES-PER-FILE.md](docs/VARIABLES-PER-FILE.md): the resulting list of variables per file.
 
 ## Ownership and licence
 
 Pump It Up, its program and all of its content belong to Andamiro Co., Ltd.
 
 The code in this repository is released under the MIT licence, see [LICENSE](LICENSE). That licence does not cover
-Andamiro's program or content. Third-party code keeps its own licence: zlib 1.1.4,
+Andamiro's program or content, or the parts of `tools/hooks` derived from andamiro_mk5, which has no licence file.
+Third-party code keeps its own licence: zlib 1.1.4,
 libpng 1.2.5 and dr_libs are in `third_party/`, and SDL2 is downloaded at build time. The list, with each licence, is
 in [docs/STATUS.md](docs/STATUS.md).
 

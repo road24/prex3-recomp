@@ -45,8 +45,9 @@ Needed to run the game and the test scenarios. The verification does not need it
 | Checksums | `docs/data-checksums.md5`, 390 files |
 | How to check | `cd assets && md5sum -c ../docs/data-checksums.md5`, or `tools/check_inputs.sh` |
 
-The scenarios and the hook harness need the unencrypted (null-packed) data set, because the hook harness does not
-emulate the lock chip. The lock chip section of [PATCHES.md](PATCHES.md) explains why.
+The port works with the unencrypted (null-packed) data set as it is. With the original encrypted data, set
+`PIU_LOCKCHIP=prex3`. The hook harness needs the unencrypted set, because it does not emulate the lock chip. The
+checksums above are those of the unencrypted set. The lock chip section of [PATCHES.md](PATCHES.md) explains more.
 
 ## 3. Compilers and libraries
 

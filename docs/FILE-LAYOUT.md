@@ -7,6 +7,20 @@ is weak.
 The list is an inference. It is not part of the byte comparison described in [VERIFICATION.md](VERIFICATION.md), and
 nothing in the build depends on it.
 
+**The result in short:** the original game was built from at least 21 source files, and most variables can be placed in
+one of them (96% of initialised ones, 91% of zero-initialised ones).
+
+## Terms
+
+| # | Term | Meaning |
+| --- | --- | --- |
+| 1 | `.data` | The part of the program that holds variables that start with a value, and text strings |
+| 2 | `.bss` | The part that holds variables that start as zero |
+| 3 | `.rdata` | The part that holds read-only data, such as constants |
+| 4 | Common block | A separate area where the C compiler's uninitialised global variables end up |
+| 5 | `static` | A variable visible only inside its own file, function or class |
+| 6 | Link order | The order in which the files are given to the linker |
+
 ## The idea
 
 The original source files are gone, but the linker keeps each file's data together and puts the files in a fixed order.
@@ -53,10 +67,10 @@ The compiler does not accept a few identifiers as variable names, so they were l
 | 5 | `static` inside a function | `key` of the full decorated symbol | No variable out of order (956 names) |
 | 6 | Any variable with an initialiser, including `= 0` | Declaration order | The whole order matched exactly (C) |
 
-For rows 1 to 3, names with the same `key` come out in reverse definition order. Ties were not checked for rows 4 and 5.
+In the table above, for rows 1 to 3, names with the same `key` come out in reverse definition order. Ties were not checked for rows 4 and 5.
 Changing the order in which the code uses the variables changes nothing.
 
-In one file, the rows 1, 2, 4 and 5 form a single run sorted by `key`. This was checked with 120 `static` and global
+Inside one file, the variables of rows 1, 2, 4 and 5 form a single run sorted by `key`. This was checked with 120 `static` and global
 variables per file, and with a mix of file, class and function-local statics. Initialised variables, function-local ones
 included, stay among the other initialised variables of their file.
 
@@ -122,11 +136,12 @@ The reversed order is a control: if the order of the files carried no informatio
 
 ## Where it is weak
 
-1. 21 is a minimum. The header of the original counts 34 game files (32 C++ and 2 C), so some large entries are probably
+1. 21 is a minimum. The Rich header of the original (a block the build tools leave in the file) counts 34 game files (32 C++ and 2 C), so some large entries are probably
    several files.
 2. A file with no data of its own and without the repeated initialisers leaves no trace.
 3. The second boundary marker assumes that the header was included at the top of each file.
-4. Four of the string windows are not strictly in order, two of which only touch. This has not been explained.
+4. A file's string window is the stretch of code whose functions use that file's strings. These windows should follow one
+   another in order. Four do not, two of them only just touching. This has not been explained.
 5. A variable marked `*` in the list is used by no function of its file and is placed by position alone.
    `g_uptime_seconds` is an example: it is listed under the file with the keyboard and system functions, while the only
    function that uses it, `timer_tick_240hz`, is in the next file. Either the first file defines it, or that boundary is

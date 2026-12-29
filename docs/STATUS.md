@@ -1,17 +1,25 @@
 # Status
 
-Where the project stands: what is done, what was not run, the known limits of the evidence, and what is still open
-before a release. For how the results were obtained, see [VERIFICATION.md](VERIFICATION.md).
+Where the project stands: what is done, what was not run, the known limits of the evidence, and what is still open. For how the results were obtained, see [VERIFICATION.md](VERIFICATION.md).
 
 ## Done
 
-Items 1 to 3 and 5 were reached on the source tagged `v1.0-exact`. On the current source item 1 still holds, item 2 does
-not, and item 5 cannot be built because it needs the link step ([VERIFICATION.md](VERIFICATION.md)).
+There are two states of the source to keep apart ([VERIFICATION.md](VERIFICATION.md)):
+
+| # | State | What holds for it |
+| --- | --- | --- |
+| 1 | Tag `v1.0-exact` | It links into the original executable, byte for byte apart from three items (item 2 below) |
+| 2 | Current source | Reorganised to be easier to read. All 473 game functions still compile to the original's instructions, but it no longer links into the same file |
+
+Items 1 to 3 and 5 below were reached at the tag. On the current source item 1 still holds, item 2 does not, and item 5
+cannot be built because it needs the link step. The port is built from the current source, with SDL2 and a software I/O
+board in place of the Windows, graphics, sound and arcade hardware code, and is checked with the test scenarios (items 6
+and 7).
 
 1. Every game function that has an address in the original (473 of them) compiles, with the original compiler, to the
-   original's bytes. This is a masked, per-function comparison and serves as a diagnostic.
+   original's bytes. This compares one function at a time and ignores address fields, so it is a working check and not the proof.
 2. The objects link, with the original linker, to the original file apart from the time stamp, the Rich header and
-   the 20-byte PC-hack patch. This whole-file comparison has no masks, and the result rests on it.
+   the 20-byte PC-hack patch. This compares the whole file and ignores nothing; it is the proof.
 3. Names and types. No disassembler placeholder names are left in `src/game` or `src/generated`. Locals, parameters,
    globals, struct fields and string labels are named from how the binary uses them. Arrays are real arrays
    (`g_stx_blocks` is `STXBlock[50][10]`), and struct fields have no Hungarian prefixes.
@@ -20,14 +28,17 @@ not, and item 5 cannot be built because it needs the link step ([VERIFICATION.md
 5. `PIU_NULLPACK` reproduces the patched original's behaviour from source, with free-play variants of the scenarios
    ([PATCHES.md](PATCHES.md)).
 6. The Windows build of the port passes the 17 scenarios ([TEST-HARNESS.md](TEST-HARNESS.md)).
+7. The Linux builds of the port, 32 and 64 bit, pass the 17 scenarios with the data of the unpatched copy and the
+   emulated lock chip (`PIU_LOCKCHIP=prex3`).
 
 ## Not run
 
-1. Native Linux (32 and 64 bit) and the Switch emulator. They need SDL2 development packages and 32-bit libraries, or
-   Ryujinx, which the machine used did not have. Run `make test-linux`, `make test-linux64` and `make test-switch` on
-   a machine that has them.
-2. Port-only code, the `#else` paths of `PIU_ORIGINAL`, is not byte-compared. The scenario scripts are its only check.
-3. The scripts are not a full playthrough. They follow boot, menus, coins, setup, step codes, a full game of each mode
+1. The Switch build. It compiles, but it was not run on a console or in an emulator. Run `make test-switch` on a
+   machine that has Ryujinx.
+2. Picture and sound on real Linux hardware. The Linux runs used a virtual display, software rendering and no audio
+   device.
+3. Port-only code, the `#else` paths of `PIU_ORIGINAL`, is not byte-compared. The scenario scripts are its only check.
+4. The scripts are not a full playthrough. They follow boot, menus, coins, setup, step codes, a full game of each mode
    and a failing stage. They do not play every song or check every screen.
 
 ## Known limits of the evidence
@@ -43,7 +54,7 @@ not, and item 5 cannot be built because it needs the link step ([VERIFICATION.md
    `install_giveio_driver` overwrites the service manager handle; `set_fullscreen_display_mode` has no exit except
    success; `SglMaterial.line_width` is never loaded by `vsl_load_material`.
 
-## Open before release
+## Open items
 
 These are observations, not decisions.
 
@@ -60,8 +71,6 @@ These are observations, not decisions.
    hand edits that the tool does not write, so regenerating it does not give the committed file.
 6. The 369 string labels are named `g_str_<text>` from their own text. Naming them by role would need one check per
    place of use.
-7. `tools/link/README.md` and `tools/match/README.md` are still written as working logs. They could be tidied into
-   reference form.
 
 ## Third-party code
 
