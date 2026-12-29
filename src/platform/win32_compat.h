@@ -163,7 +163,9 @@ typedef struct IMediaEvent IMediaEvent;
 #define _stricmp strcasecmp
 #define _strnicmp strncasecmp
 #define _strdup strdup
-static inline char *strlwr(char *s)
+/* our own name: newlib (Switch) declares strlwr itself */
+#define strlwr piu_strlwr
+static inline char *piu_strlwr(char *s)
 {
   char *p;
   for (p = s; *p != '\0'; p++) {

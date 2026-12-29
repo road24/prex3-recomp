@@ -88,9 +88,16 @@ void highscore_screen_init(void)
   g_big_font_textures[3] = tm_load_texture(g_str_FONT4_TGA);
   g_highscore_view_scores = g_eeprom_image.highscore_scores;
   /* rebuild: pointers to the 20 four-byte names (see insert_highscore) */
+#ifdef PIU_ORIGINAL
   for (off = 0; off < 0x50; off += 4) {
     *(char **)((char *)g_highscore_view_names + off) = (char *)g_eeprom_image.highscore_names + off;
   }
+#else
+  /* port: the original steps 4 bytes per pointer, which overlaps them where a pointer is 8 bytes */
+  for (off = 0; off < 20; off++) {
+    g_highscore_view_names[off] = (char *)g_eeprom_image.highscore_names[off];
+  }
+#endif
   g_ranking_sub_frame = 0;
   g_ranking_frame = 0;
   bga_set_color_alpha_scale(1.0,1.0);

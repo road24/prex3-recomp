@@ -16,5 +16,5 @@ cp build/piu32.exe build/run/
 cd build/run
 exe=$(winepath -w "$PWD/piu32.exe" 2>/dev/null)
 __GL_SYNC_TO_VBLANK=0 vblank_mode=0 PIU_LOG=piu.log PIU_AUTOCAPTURE=${PIU_AUTOCAPTURE:-120} WINEDEBUG=${WINEDEBUG:--all} \
-  timeout "$secs" wine explorer /desktop=piu,640x480 "$exe" > wine.log 2>&1 || true
+  timeout -k 10 "$secs" wine explorer /desktop=piu,640x480 "$exe" > wine.log 2>&1 || true
 pkill -f 'build\\run\\piu32.exe' || true

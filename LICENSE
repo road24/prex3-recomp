@@ -19,3 +19,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Third-party work not covered by the grant above
+
+tools/hooks/ contains work derived from andamiro_mk5 by BatteryShark
+(https://github.com/pumpitupdev/andamiro_mk5, commit 7b79541, 2021-07-29): the
+design of trapping the port instructions and answering them from a model of the
+MK5 board, the port map, the sharing of port 0x2ae between the lock chip and the
+EEPROM, the EEPROM_PATH variable and the exported andamiro_mk5 symbol.
+
+andamiro_mk5 has no licence file, so its terms are not stated. The permission
+above does not extend to the parts derived from it; those remain subject to the
+rights of its author. tools/hooks/README.md describes the derivation.
+
+The sources under third_party/ keep their own licences.
