@@ -3,8 +3,18 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_BGA_R_WARN_DAT[15] = "BGA\\R_WARN.DAT";  /* 0x0043fef0 string */
+static char g_str_BGA_81_DAT[11] = "BGA\\81.DAT";  /* 0x0043ff00 string */
+static char g_str_bga_82_dat[11] = "bga\\82.dat";  /* 0x0043ff0c string */
+static char g_str_BGA_03_DAT[11] = "BGA\\03.DAT";  /* 0x0043ff1c string */
+static int g_start_music_started;
+static int g_attract_frame;
+static int g_start_fade_frame;
+static int g_start_join_frame;
+
 /* 0x00408bc0 */
-void __cdecl play_attract_light_pattern(uint step)
+void play_attract_light_pattern(uint step)
 {
   int pattern;
   
@@ -26,7 +36,7 @@ void __cdecl play_attract_light_pattern(uint step)
 }
 
 /* 0x00408cf0 */
-void __cdecl warning_screen_init(void)
+void warning_screen_init(void)
 {
   music_stop();
   g_attract_frame = 0;
@@ -40,7 +50,7 @@ void __cdecl warning_screen_init(void)
 }
 
 /* 0x00408d40 */
-void __cdecl warning_screen_frame(void)
+void warning_screen_frame(void)
 {
   bga_draw_frame(&g_bga_scene,g_attract_frame);
   g_attract_frame = g_attract_frame + 1;
@@ -51,7 +61,7 @@ void __cdecl warning_screen_frame(void)
 }
 
 /* 0x00408d70 */
-void __cdecl warning_screen_end(void)
+void warning_screen_end(void)
 {
   bga_set_color_alpha_scale(1.0,1.0);
   unload_vsl_scene();
@@ -62,7 +72,7 @@ void __cdecl warning_screen_end(void)
 }
 
 /* 0x00408da0 */
-void __cdecl attract_bga81_init(void)
+void attract_bga81_init(void)
 {
   int coin_units;
   
@@ -83,7 +93,7 @@ void __cdecl attract_bga81_init(void)
 }
 
 /* 0x00408e10 */
-void __cdecl attract_bga81_frame(void)
+void attract_bga81_frame(void)
 {
   int coin_units;
   int frame;
@@ -110,7 +120,7 @@ reset_color_and_return:
 }
 
 /* 0x00408e90 */
-void __cdecl attract_bga81_end(void)
+void attract_bga81_end(void)
 {
   unload_vsl_scene();
   tm_free_textures_by_tag(2);
@@ -120,7 +130,7 @@ void __cdecl attract_bga81_end(void)
 }
 
 /* 0x00408ec0 */
-void __cdecl start_screen_init(void)
+void start_screen_init(void)
 {
   g_start_music_started = 0;
   music_stop();
@@ -142,7 +152,7 @@ void __cdecl start_screen_init(void)
 }
 
 /* 0x00408f40 */
-void __cdecl start_screen_frame(void)
+void start_screen_frame(void)
 {
   int coin_units;
   int credits;
@@ -262,7 +272,7 @@ void __cdecl start_screen_frame(void)
 }
 
 /* 0x004093c0 */
-void __cdecl start_screen_end(void)
+void start_screen_end(void)
 {
   bga_set_color_alpha_scale(1.0,1.0);
   g_attract_frame = 0;
@@ -276,7 +286,7 @@ void __cdecl start_screen_end(void)
 }
 
 /* 0x00409410 */
-void __cdecl help_screen_init(void)
+void help_screen_init(void)
 {
   music_stop();
   unload_vsl_scene();
@@ -295,7 +305,7 @@ void __cdecl help_screen_init(void)
 }
 
 /* 0x004094a0 */
-void __cdecl help_screen_frame(void)
+void help_screen_frame(void)
 {
   int units;
   
@@ -330,7 +340,7 @@ void __cdecl help_screen_frame(void)
 }
 
 /* 0x00409540 */
-void __cdecl help_screen_end(void)
+void help_screen_end(void)
 {
   music_stop();
   unload_vsl_scene();

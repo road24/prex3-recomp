@@ -3,8 +3,144 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_ABCDEFGHIJKLMNOPQRSTUVWXYZ012345[40] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";  /* 0x00440a30 string */
+static char g_str_EXIT[5] = "EXIT";  /* 0x00440ab8 char[5] */
+static char g_str_KR_EXIT[7] = "\xb3\xaa\xb0\xa1\xb1\xe2";  /* 0x00440ac0 char[7] */
+static char g_str_highscore_name_smiley[5] = "^_^/";  /* 0x00440af0 char[5] */
+static char g_str_KURA[5] = "KURA";  /* 0x00440af8 char[5] */
+static char g_str_SMEP[5] = "SMEP";  /* 0x00440b00 char[5] */
+static char g_str_MOON[5] = "MOON";  /* 0x00440b08 char[5] */
+static char g_str_YAPP[5] = "YAPP";  /* 0x00440b10 char[5] */
+static char g_str_KANN[5] = "KANN";  /* 0x00440b18 char[5] */
+static char g_str_CATY[5] = "CATY";  /* 0x00440b20 char[5] */
+static char g_str_PIAH[5] = "PIAH";  /* 0x00440b28 char[5] */
+static char g_str_SS[5] = "SS  ";  /* 0x00440b30 char[5] */
+static char g_str_RANG[5] = "RANG";  /* 0x00440b38 char[5] */
+static char g_str_HWAO[5] = "HWAO";  /* 0x00440b40 char[5] */
+static char g_str_HALO[5] = "HALO";  /* 0x00440b48 char[5] */
+static char g_str_GUN[5] = "GUN ";  /* 0x00440b50 char[5] */
+static char g_str_BAE[5] = "BAE ";  /* 0x00440b58 char[5] */
+static char g_str_HOON[5] = "HOON";  /* 0x00440b60 char[5] */
+static char g_str_SUN[5] = "SUN ";  /* 0x00440b68 char[5] */
+static char g_str_NEXT[5] = "NEXT";  /* 0x00440b70 char[5] */
+static char g_str_BOSS[5] = "BOSS";  /* 0x00440b78 char[5] */
+static char g_str_MIRO[5] = "MIRO";  /* 0x00440b80 char[5] */
+static char g_str_ANDA[5] = "ANDA";  /* 0x00440b88 char[5] */
+static char g_str_Warning___EEPROM_chksum_err[28] = "Warning - EEPROM chksum err";  /* 0x00440b90 string */
+static char g_str_Warning___ident_mismatch[25] = "Warning - ident mismatch";  /* 0x00440bac string */
+static char g_str_sizeof_struct_option_____d[28] = "sizeof(struct option) = %d\n";  /* 0x00440bc8 string */
+static char g_str_EXIT___SERVICE_BUTTON_00440be4[27] = "EXIT      - SERVICE BUTTON";  /* 0x00440be4 string */
+static char g_str_MOVE_PAGE___TEST_BUTTON[27] = "MOVE PAGE - TEST    BUTTON";  /* 0x00440c00 string */
+static char g_str_EXIT___SERVICE_BUTTON_00440c1c[24] = "EXIT   - SERVICE BUTTON";  /* 0x00440c1c string */
+static char g_str_SELECT___SERVICE_BUTTON[24] = "SELECT - SERVICE BUTTON";  /* 0x00440c34 string */
+static char g_str_MOVE___TEST_BUTTON[24] = "MOVE   - TEST    BUTTON";  /* 0x00440c4c string */
+static char g_str_1999_2003_ANDAMIRO_CO___LTD_[29] = "1999-2003 ANDAMIRO CO., LTD.";  /* 0x00440c64 string */
+static char g_str_PUMP_IT_UP__PREX_3____d_[25] = "PUMP IT UP (PREX 3 / %d)";  /* 0x00440c84 string */
+static char g_str_Lock_OK____d_Err____d[22] = "Lock OK = %d Err = %d";  /* 0x00440ca0 string */
+static char g_str_SETUP_MENU[11] = "SETUP MENU";  /* 0x00440cb8 string */
+static char g_str_KR_SETUP_MENU[10] = "\xc8\xaf\xb0\xe6 \xbc\xb3\xc1\xa4";  /* 0x00440cc4 char[10] */
+static char g_str_STATISTICS[11] = "STATISTICS";  /* 0x00440cd0 string */
+static char g_str_KR_STATISTICS[10] = "\xb0\xee \xbc\xb1\xc8\xa3\xb5\xb5";  /* 0x00440cdc char[10] */
+static char g_str_BOOKEEPING[11] = "BOOKEEPING";  /* 0x00440ce8 string */
+static char g_str_KR_BOOKEEPING[10] = "\xbc\xf6\xc0\xd4 \xc5\xeb\xb0\xe8";  /* 0x00440cf4 char[10] */
+static char g_str_SOUND_TEST[11] = "SOUND TEST";  /* 0x00440d00 string */
+static char g_str_KR_SOUND_TEST[14] = "\xbb\xe7\xbf\xee\xb5\xe5 \xc5\xd7\xbd\xba\xc6\xae";  /* 0x00440d0c char[14] */
+static char g_str_COIN_OPTION[12] = "COIN OPTION";  /* 0x00440d1c string */
+static char g_str_KR_COIN_OPTION[10] = "\xc4\xda\xc0\xce \xbc\xb3\xc1\xa4";  /* 0x00440d28 char[10] */
+static char g_str_GAME_OPTION[12] = "GAME OPTION";  /* 0x00440d34 string */
+static char g_str_KR_GAME_OPTION[10] = "\xb0\xd4\xc0\xd3 \xbc\xb3\xc1\xa4";  /* 0x00440d40 char[10] */
+static char g_str_SCREEN_TEST[12] = "SCREEN TEST";  /* 0x00440d4c string */
+static char g_str_KR_SCREEN_TEST[14] = "\xbd\xba\xc5\xa9\xb8\xb0 \xc5\xd7\xbd\xba\xc6\xae";  /* 0x00440d58 char[14] */
+static char g_str_EEPROM_TEST[12] = "EEPROM TEST";  /* 0x00440d68 string */
+static char g_str_EEPROM[14] = "EEPROM \xc5\xd7\xbd\xba\xc6\xae";  /* 0x00440d74 char[14] */
+static char g_str_I_O_TEST[9] = "I/O TEST";  /* 0x00440d84 string */
+static char g_str_I_O[11] = "I/O \xc5\xd7\xbd\xba\xc6\xae";  /* 0x00440d90 char[11] */
+static char g_str_5__COIN2____s[15] = "5. COIN2  : %s";  /* 0x00440d9c string */
+static char g_str_4__COIN1____s[15] = "4. COIN1  : %s";  /* 0x00440dac string */
+static char g_str_3__CLEAR_BUTTON____s[21] = "3. CLEAR BUTTON : %s";  /* 0x00440dbc string */
+static char g_str_2__SERVICE_BUTTON____s[23] = "2. SERVICE BUTTON : %s";  /* 0x00440dd4 string */
+static char g_str_ON[3] = "ON";  /* 0x00440dec char[3] */
+static char g_str_1__TEST_BUTTON____s[20] = "1. TEST BUTTON : %s";  /* 0x00440df0 string */
+static char g_str_OFF[4] = "OFF";  /* 0x00440e04 char[4] */
+static char g_str_I_O_TEST_MENU[14] = "I/O TEST MENU";  /* 0x00440e08 string */
+static char g_str_SUCCESS[8] = "SUCCESS";  /* 0x00440e18 string */
+static char g_str_FAIL[5] = "FAIL";  /* 0x00440e20 char[5] */
+static char g_str_RESULT____[11] = "RESULT ...";  /* 0x00440e28 string */
+static char g_str_READ____[11] = "READ   ...";  /* 0x00440e34 string */
+static char g_str_WRITE____[11] = "WRITE  ...";  /* 0x00440e40 string */
+static char g_str_KR_SCREEN_TEST_COLOR_HINT[56] = "\xbb\xf6\xbb\xf3\xc0\xcc \xbf\xc3\xb9\xd9\xb8\xa3\xb0\xd4 \xb3\xaa\xbf\xc0\xb5\xb5\xb7\xcf \xc8\xad\xb8\xe9\xc0\xbb \xbc\xb3\xc1\xa4\xc7\xd8 \xc1\xd6\xbd\xc3\xb1\xe2 \xb9\xd9\xb6\xf8\xb4\xcf\xb4\xd9.";  /* 0x00440e4c char[56] */
+static char g_str_KR_SCREEN_TEST_BORDER_HINT[65] = "\xc5\xd7\xb5\xce\xb8\xae\xc0\xc7 \xb1\xbd\xc0\xba \xbc\xb1\xc0\xbb \xb8\xf0\xb4\xcf\xc5\xcd\xc0\xc7 \xb0\xa1\xc0\xe5\xc0\xda\xb8\xae\xbf\xa1 \xb8\xc2\xc3\xdf\xbe\xee \xbc\xb3\xc1\xa4\xc7\xcf\xbf\xa9 \xc1\xd6\xbd\xca\xbd\xc3\xbf\xc0.";  /* 0x00440e88 char[65] */
+static char g_str__d_STAGE[9] = "%d STAGE";  /* 0x00440ecc string */
+static char g_str_EVENT[6] = "EVENT";  /* 0x00440ed8 string */
+static char g_str_NORMAL[7] = "NORMAL";  /* 0x00440ee0 string */
+static char g_str_KR_ON[5] = "\xc4\xd1\xc1\xfc";  /* 0x00440ee8 char[5] */
+static char g_str_KR_OFF[5] = "\xb2\xa8\xc1\xfc";  /* 0x00440ef0 char[5] */
+static char g_str_SPANISH[8] = "SPANISH";  /* 0x00440ef8 string */
+static char g_str_KR_SPANISH[9] = "\xbd\xba\xc6\xe4\xc0\xce\xbe\xee";  /* 0x00440f00 char[9] */
+static char g_str_PORTUGUESE[11] = "PORTUGUESE";  /* 0x00440f0c string */
+static char g_str_KR_PORTUGUESE[11] = "\xc6\xf7\xb8\xa3\xc5\xf5\xb0\xa5\xbe\xee";  /* 0x00440f18 char[11] */
+static char g_str_ENGLISH[8] = "ENGLISH";  /* 0x00440f24 string */
+static char g_str_KR_ENGLISH[5] = "\xbf\xb5\xbe\xee";  /* 0x00440f2c char[5] */
+static char g_str_KOREAN[7] = "KOREAN";  /* 0x00440f34 string */
+static char g_str_KR_KOREAN[5] = "\xc7\xd1\xb1\xdb";  /* 0x00440f3c char[5] */
+static char g_str_3__HARD[8] = "3. HARD";  /* 0x00440f44 string */
+static char g_str_KR_3_HARD[10] = "3. \xbe\xee\xb7\xc1\xbf\xf2";  /* 0x00440f4c char[10] */
+static char g_str_2__NORMAL[10] = "2. NORMAL";  /* 0x00440f58 string */
+static char g_str_KR_2_NORMAL[8] = "2. \xba\xb8\xc5\xeb";  /* 0x00440f64 char[8] */
+static char g_str_1__EASY[8] = "1. EASY";  /* 0x00440f6c string */
+static char g_str_KR_1_EASY[8] = "1. \xbd\xac\xbf\xf2";  /* 0x00440f74 char[8] */
+static char g_str_SAVE_AND_EXIT[14] = "SAVE AND EXIT";  /* 0x00440f7c string */
+static char g_str_KR_SAVE_AND_EXIT[15] = "\xc0\xfa\xc0\xe5 \xc8\xc4 \xb3\xaa\xb0\xa1\xb1\xe2";  /* 0x00440f8c char[15] */
+static char g_str_DEFAULT_SETTING[16] = "DEFAULT SETTING";  /* 0x00440f9c string */
+static char g_str_KR_DEFAULT_SETTING[10] = "\xb1\xe2\xba\xbb \xbc\xb3\xc1\xa4";  /* 0x00440fac char[10] */
+static char g_str_SHOW_HELP[10] = "SHOW HELP";  /* 0x00440fb8 string */
+static char g_str_KR_SHOW_HELP[14] = "\xb0\xd4\xc0\xd3\xb9\xe6\xb9\xfd \xc7\xa5\xbd\xc3";  /* 0x00440fc4 char[14] */
+static char g_str_DEMO_SOUND[11] = "DEMO SOUND";  /* 0x00440fd4 string */
+static char g_str_KR_DEMO_SOUND[12] = "\xb5\xa5\xb8\xf0 \xbb\xe7\xbf\xee\xb5\xe5";  /* 0x00440fe0 char[12] */
+static char g_str_LANGUAGE[9] = "LANGUAGE";  /* 0x00440fec string */
+static char g_str_KR_LANGUAGE[5] = "\xbe\xf0\xbe\xee";  /* 0x00440ff8 char[5] */
+static char g_str_STAGE_BREAK[12] = "STAGE BREAK";  /* 0x00441000 string */
+static char g_str_KR_STAGE_BREAK[10] = "\xb0\xd4\xc0\xd3 \xbf\xc0\xb9\xf6";  /* 0x0044100c char[10] */
+static char g_str_LEVEL[6] = "LEVEL";  /* 0x00441018 string */
+static char g_str_KR_LEVEL[5] = "\xb7\xb9\xba\xa7";  /* 0x00441020 char[5] */
+static char g_str_GAME_MODE[10] = "GAME MODE";  /* 0x00441028 string */
+static char g_str_KR_GAME_MODE[10] = "\xb0\xd4\xc0\xd3 \xb8\xf0\xb5\xe5";  /* 0x00441034 char[10] */
+static char g_str_1_CREDITS____d_COIN[20] = "1 CREDITS / %d COIN";  /* 0x00441040 string */
+static char g_str__d_CREDITS___1_COIN[20] = "%d CREDITS / 1 COIN";  /* 0x00441054 string */
+static char g_str_FREE_PLAY[10] = "FREE PLAY";  /* 0x00441068 string */
+static char g_str_COIN2_SETTING[14] = "COIN2 SETTING";  /* 0x00441074 string */
+static char g_str_COIN1_SETTING[14] = "COIN1 SETTING";  /* 0x00441084 string */
+static char g_str___02d[6] = "#%02d";  /* 0x004410a4 string */
+static char g_str_hash_dashes[4] = "#--";  /* 0x004410ac char[4] */
+static char g_str_CLEAR_BOOKKEEPING_DATA__[25] = "CLEAR BOOKKEEPING DATA ?";  /* 0x004410b0 string */
+static char g_str_KR_CLEAR_BOOKKEEPING_PROMPT[26] = "\xc5\xeb\xb0\xe8\xc0\xda\xb7\xe1\xb8\xa6 \xc3\xca\xb1\xe2\xc8\xad \xc7\xd2\xb1\xee\xbf\xe4?";  /* 0x004410cc char[26] */
+static char g_str_BOOKKEEPING_MENU[17] = "BOOKKEEPING MENU";  /* 0x004410e8 string */
+static char g_str_KR_CLEAR_BOOKKEEPING_TITLE[17] = "\xc5\xeb\xb0\xe8 \xc0\xda\xb7\xe1 \xc3\xca\xb1\xe2\xc8\xad";  /* 0x004410fc char[17] */
+static char g_str_COIN_2____d[13] = "COIN 2  : %d";  /* 0x00441110 string */
+static char g_str_COIN_1____d[13] = "COIN 1  : %d";  /* 0x00441120 string */
+static char g_str_SERVICE____d[13] = "SERVICE : %d";  /* 0x00441130 string */
+static char g_str_KR_BOOKKEEPING_TITLE[5] = "\xc5\xeb\xb0\xe8";  /* 0x00441140 char[5] */
+static char g_str__02d____24s___04d_[19] = "%02d. %-24s [%04d]";  /* 0x00441148 string */
+static char g_str_STATISTICS_MENU[16] = "STATISTICS MENU";  /* 0x0044115c string */
+static int g_setup_clear_cursor;
+static char g_statistics_order[80];
+static int g_setup_text_english;
+static char g_eeprom_test_readback[64];
+static int g_setup_lock_ok_count;
+static int g_setup_lock_err_count;
+static int g_setup_eeprom_test_done;
+static uint g_setup_io_test_frame;
+/* used by other files too: declared in piu32.h */
+SongEntry g_song_table[150];  /* 0x00ed6fb0 */
+int g_song_count;  /* 0x00edabb0 */
+int g_setup_main_cursor;  /* 0x00edabd4 */
+int g_setup_cursor;  /* 0x00edabdc */
+int g_setup_page;  /* 0x00edac30 */
+EepromImage g_eeprom_image;  /* 0x00edac78 */
+
 /* 0x004170d0 */
-void __cdecl sort_songs_by_play_count(void)
+void sort_songs_by_play_count(void)
 {
   int i, j, n; char song_i; int song_j;
   n = g_song_count;
@@ -24,7 +160,7 @@ void __cdecl sort_songs_by_play_count(void)
 }
 
 /* 0x00417150 */
-void __cdecl draw_screen_test_gradient_bars(void)
+void draw_screen_test_gradient_bars(void)
 {
   int i;
 
@@ -50,7 +186,7 @@ void __cdecl draw_screen_test_gradient_bars(void)
 }
 
 /* 0x00417210 */
-void __cdecl draw_screen_test_color_hexagon(void)
+void draw_screen_test_color_hexagon(void)
 {
   glShadeModel(0x1d01);
   glDisable(0xde1);
@@ -81,7 +217,7 @@ void __cdecl draw_screen_test_color_hexagon(void)
 }
 
 /* 0x004172f0 */
-void __cdecl enter_setup_menu(void)
+void enter_setup_menu(void)
 {
   music_stop();
   unload_vsl_scene();
@@ -97,14 +233,14 @@ void __cdecl enter_setup_menu(void)
 }
 
 /* 0x00417340 */
-void __cdecl exit_setup_menu(void)
+void exit_setup_menu(void)
 {
   g_scene_state = 4;
   return;
 }
 
 /* 0x00417350 */
-void __cdecl setup_menu_frame(void)
+void setup_menu_frame(void)
 {
   glColor3fv(g_screen_test_colors + 0x12);
   g_setup_text_english = 1;
@@ -158,7 +294,7 @@ void __cdecl setup_menu_frame(void)
 }
 
 /* 0x00417410 */
-void __cdecl set_default_game_options(void)
+void set_default_game_options(void)
 {
   g_eeprom_image.ident = 0x312e3358;
   g_eeprom_image.event_mode = 0;
@@ -176,7 +312,7 @@ void __cdecl set_default_game_options(void)
 }
 
 /* 0x004174b0 */
-void __cdecl set_default_coin_options(void)
+void set_default_coin_options(void)
 {
   int n;
   int i;
@@ -198,7 +334,7 @@ void __cdecl set_default_coin_options(void)
 }
 
 /* 0x00417500 */
-void __cdecl set_default_highscores(void)
+void set_default_highscores(void)
 {
   set_highscore_entry(0,1000000,g_str_ANDA);
   set_highscore_entry(1,900000,g_str_MIRO);
@@ -224,7 +360,7 @@ void __cdecl set_default_highscores(void)
 }
 
 /* 0x00417670 */
-void __cdecl reset_eeprom_options(void)
+void reset_eeprom_options(void)
 {
   memset(&g_eeprom_image,0xff,0x800);
   set_default_game_options();
@@ -237,7 +373,7 @@ void __cdecl reset_eeprom_options(void)
 }
 
 /* 0x004176b0 */
-int __cdecl load_eeprom_options(void)
+int load_eeprom_options(void)
 {
   uint checksum;
   
@@ -257,7 +393,7 @@ int __cdecl load_eeprom_options(void)
 }
 
 /* 0x00417740 */
-void __cdecl save_eeprom_options(void)
+void save_eeprom_options(void)
 {
   g_eeprom_image.ident = 0x312e3358;
   g_eeprom_image.checksum = adler32_buffer(&g_eeprom_image.event_mode,8);
@@ -266,7 +402,7 @@ void __cdecl save_eeprom_options(void)
 }
 
 /* 0x00417770 */
-void __cdecl draw_setup_button_help(void)
+void draw_setup_button_help(void)
 {
   int build_number;
 
@@ -299,7 +435,7 @@ void __cdecl draw_setup_button_help(void)
 }
 
 /* 0x00417870 */
-void __cdecl setup_main_menu(void)
+void setup_main_menu(void)
 {
   int item;
   int y;
@@ -375,7 +511,7 @@ void __cdecl setup_main_menu(void)
 }
 
 /* 0x00417a60 */
-void __cdecl draw_io_test_sensors(void)
+void draw_io_test_sensors(void)
 {
   glDisable(0xde1);
   draw_pad_sensor_groups(0x3c,0x50,&g_p1_sensor.all);
@@ -385,7 +521,7 @@ void __cdecl draw_io_test_sensors(void)
 }
 
 /* 0x00417aa0 */
-void __cdecl draw_pad_sensor_groups(int x,int y,uint *sensor_bits)
+void draw_pad_sensor_groups(int x,int y,uint *sensor_bits)
 {
   glPushMatrix();
   glTranslatef((float)x,(float)y,0.0f);
@@ -401,7 +537,7 @@ void __cdecl draw_pad_sensor_groups(int x,int y,uint *sensor_bits)
 }
 
 /* 0x00417b60 */
-void __cdecl draw_rect_xywh(int x,int y,int w,int h)
+void draw_rect_xywh(int x,int y,int w,int h)
 {
   glBegin(7);
   glVertex2i(x,y);
@@ -415,7 +551,7 @@ void __cdecl draw_rect_xywh(int x,int y,int w,int h)
 }
 
 /* 0x00417bb0 */
-void __cdecl draw_sensor_group_bars(int x,int y,int sensor_bits)
+void draw_sensor_group_bars(int x,int y,int sensor_bits)
 {
   glPushMatrix();
   glTranslatef((float)x,(float)y,0.0);
@@ -452,7 +588,7 @@ void __cdecl draw_sensor_group_bars(int x,int y,int sensor_bits)
 }
 
 /* 0x00417c70 */
-void __cdecl setup_io_test_menu(void)
+void setup_io_test_menu(void)
 {
   int on;
   uint frame_in_cycle;
@@ -536,7 +672,7 @@ void __cdecl setup_io_test_menu(void)
 }
 
 /* 0x00417ff0 */
-void __cdecl setup_eeprom_test(void)
+void setup_eeprom_test(void)
 {
   int size_bytes;
   
@@ -570,7 +706,7 @@ void __cdecl setup_eeprom_test(void)
 }
 
 /* 0x00418170 */
-void __cdecl setup_screen_test(void)
+void setup_screen_test(void)
 {
   glColor3fv(g_screen_test_colors + 0x12);
   draw_screen_test_grid();
@@ -594,7 +730,7 @@ void __cdecl setup_screen_test(void)
 /* 0x00418240 */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl setup_game_option_menu(void)
+void setup_game_option_menu(void)
 {
   float y;
   int item;
@@ -754,7 +890,7 @@ void __cdecl setup_game_option_menu(void)
 }
 
 /* 0x004186d0 */
-void __cdecl setup_coin_option_menu(void)
+void setup_coin_option_menu(void)
 {
   int item;
   char *item_text [10];  /* was [4] plus 6 separate locals */
@@ -843,7 +979,7 @@ void __cdecl setup_coin_option_menu(void)
 }
 
 /* 0x004188e0 */
-void __cdecl sound_test_play_next_song(void)
+void sound_test_play_next_song(void)
 {
   char audio_path[16];
 
@@ -858,7 +994,7 @@ void __cdecl sound_test_play_next_song(void)
 }
 
 /* 0x00418940 */
-void __cdecl sound_test_play_next_wave(void)
+void sound_test_play_next_wave(void)
 {
   int i;
 
@@ -874,7 +1010,7 @@ void __cdecl sound_test_play_next_wave(void)
 }
 
 /* 0x00418990 */
-void __cdecl setup_sound_test(void)
+void setup_sound_test(void)
 {
   int i;
   
@@ -939,7 +1075,7 @@ void __cdecl setup_sound_test(void)
 }
 
 /* 0x00418b70 */
-void __cdecl setup_clear_bookkeeping(void)
+void setup_clear_bookkeeping(void)
 {
   int item;
   int x;
@@ -994,7 +1130,7 @@ void __cdecl setup_clear_bookkeeping(void)
 }
 
 /* 0x00418cc0 */
-void __cdecl setup_bookkeeping_menu(void)
+void setup_bookkeeping_menu(void)
 {
   int item;
   int y;
@@ -1047,7 +1183,7 @@ void __cdecl setup_bookkeeping_menu(void)
 }
 
 /* 0x00418e30 */
-void __cdecl setup_statistics_menu(void)
+void setup_statistics_menu(void)
 {
   int limit;
   int rank;
@@ -1113,7 +1249,7 @@ void __cdecl setup_statistics_menu(void)
 }
 
 /* 0x00419040 */
-void __cdecl exit_setup_menu_wrapper(void)
+void exit_setup_menu_wrapper(void)
 {
   exit_setup_menu();
 }

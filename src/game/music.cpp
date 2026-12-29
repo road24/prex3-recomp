@@ -3,8 +3,18 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_c__pmusic_l[12] = "c:\\pmusic.l";  /* 0x0044242c string */
+static char g_str_c__pmusic_k[12] = "c:\\pmusic.k";  /* 0x00442438 string */
+static char g_str_AUDIO_D_03d_AUD[16] = "AUDIO\\D%03d.AUD";  /* 0x00442444 string */
+static int g_music_sync_tick;  /* open_music_via_temp_file stores 0 (0x41d39a); sync_media_tick_from_position stores position * 240 - 13 (or 0) and passes the same value to set_media_tick (0x41d4af, 0x41d4c5); never loaded back */
+static char g_audio_aud_path[32];  /* open_audio_aud (0x41d4e0): sprintf("AUDIO\%03d.AUD") target; no other reference */
+static char g_audio_d_aud_path[36];  /* open_audio_d_aud (0x41d510): sprintf("AUDIO\D%03d.AUD") target; no other reference */
+/* used by other files too: declared in piu32.h */
+MediaPlayer *g_media_player;  /* 0x012ff800 */
+
 /* 0x0041d330 */
-int __cdecl create_media_player(void)
+int create_media_player(void)
 {
   g_media_player = new MediaPlayer;
   return 1;
@@ -18,7 +28,7 @@ int __cdecl create_media_player(void)
 void media_open_memory(MediaPlayer *self_,const void *data,uint size);
 
 #ifdef PIU_ORIGINAL
-int __cdecl open_music_via_temp_file(char *path)
+int open_music_via_temp_file(char *path)
 {
   uint count;
   FILE *stream;
@@ -44,7 +54,7 @@ int __cdecl open_music_via_temp_file(char *path)
   return 1;
 }
 #else
-int __cdecl open_music_via_temp_file(char *path)
+int open_music_via_temp_file(char *path)
 {
   uint count;
 
@@ -56,21 +66,21 @@ int __cdecl open_music_via_temp_file(char *path)
 #endif
 
 /* 0x0041d440 */
-int __cdecl music_play(void)
+int music_play(void)
 {
   (g_media_player)->media_run();
   return 1;
 }
 
 /* 0x0041d460 */
-int __cdecl music_stop(void)
+int music_stop(void)
 {
   (g_media_player)->media_stop_and_rewind();
   return 1;
 }
 
 /* 0x0041d480 */
-int __cdecl sync_media_tick_from_position(void)
+int sync_media_tick_from_position(void)
 {
   int playing;
   uint tick;
@@ -93,7 +103,7 @@ int __cdecl sync_media_tick_from_position(void)
 }
 
 /* 0x0041d4e0 */
-int __cdecl open_audio_aud(int number)
+int open_audio_aud(int number)
 {
   sprintf(g_audio_aud_path,g_str_AUDIO__03d_AUD,number);
   open_music_via_temp_file(g_audio_aud_path);
@@ -101,7 +111,7 @@ int __cdecl open_audio_aud(int number)
 }
 
 /* 0x0041d510 */
-int __cdecl open_audio_d_aud(int number)
+int open_audio_d_aud(int number)
 {
   sprintf(g_audio_d_aud_path,g_str_AUDIO_D_03d_AUD,number);
   open_music_via_temp_file(g_audio_d_aud_path);
@@ -109,7 +119,7 @@ int __cdecl open_audio_d_aud(int number)
 }
 
 /* 0x0041d540 */
-int __cdecl music_poll_complete(void)
+int music_poll_complete(void)
 {
   int complete;
   

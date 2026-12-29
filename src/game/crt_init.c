@@ -11,33 +11,33 @@
    (section .CRT$XCU, between libc.lib's __xc_a and __xc_z), which _cinit walks with _initterm before WinMain, in the
    order of the original's table at 0x0043a004. There the compiler made the entries, one group per C++ source file; here
    the table is written out because the modules are not the original's source files (static_init_unused.c). */
-void __cdecl thunk_static_init_anim_textures_500(void);
-void __cdecl thunk_static_init_materials_500(void);
-void __cdecl thunk_static_init_unused_f4096_00401030(void);
-void __cdecl thunk_static_init_unused_f4096_00401320(void);
-void __cdecl thunk_static_init_unused_f4096_00401950(void);
-void __cdecl thunk_static_init_unused_f4096_00402010(void);
-void __cdecl thunk_static_init_unused_f4096_00403230(void);
-void __cdecl thunk_static_init_unused_f4096_004034e0(void);
-void __cdecl thunk_static_init_unused_f4096_00404b60(void);
-void __cdecl thunk_static_init_unused_f4096_004093b0(void);
-void __cdecl thunk_static_init_unused_f4096_00409f90(void);
-void __cdecl thunk_static_init_unused_f4096_00413b50(void);
-void __cdecl thunk_static_init_unused_f4096_004174a0(void);
-void __cdecl thunk_static_init_unused_int30_00401010(void);
-void __cdecl thunk_static_init_unused_int30_00401300(void);
-void __cdecl thunk_static_init_unused_int30_00401930(void);
-void __cdecl thunk_static_init_unused_int30_00401ec0(void);
-void __cdecl thunk_static_init_unused_int30_00402480(void);
-void __cdecl thunk_static_init_unused_int30_00403210(void);
-void __cdecl thunk_static_init_unused_int30_004034c0(void);
-void __cdecl thunk_static_init_unused_int30_00404b40(void);
-void __cdecl thunk_static_init_unused_int30_00409390(void);
-void __cdecl thunk_static_init_unused_int30_00409f70(void);
-void __cdecl thunk_static_init_unused_int30_00413b30(void);
-void __cdecl thunk_static_init_unused_int30_00417480(void);
+void thunk_static_init_anim_textures_500(void);
+void thunk_static_init_materials_500(void);
+void thunk_static_init_unused_f4096_00401030(void);
+void thunk_static_init_unused_f4096_00401320(void);
+void thunk_static_init_unused_f4096_00401950(void);
+void thunk_static_init_unused_f4096_00402010(void);
+void thunk_static_init_unused_f4096_00403230(void);
+void thunk_static_init_unused_f4096_004034e0(void);
+void thunk_static_init_unused_f4096_00404b60(void);
+void thunk_static_init_unused_f4096_004093b0(void);
+void thunk_static_init_unused_f4096_00409f90(void);
+void thunk_static_init_unused_f4096_00413b50(void);
+void thunk_static_init_unused_f4096_004174a0(void);
+void thunk_static_init_unused_int30_00401010(void);
+void thunk_static_init_unused_int30_00401300(void);
+void thunk_static_init_unused_int30_00401930(void);
+void thunk_static_init_unused_int30_00401ec0(void);
+void thunk_static_init_unused_int30_00402480(void);
+void thunk_static_init_unused_int30_00403210(void);
+void thunk_static_init_unused_int30_004034c0(void);
+void thunk_static_init_unused_int30_00404b40(void);
+void thunk_static_init_unused_int30_00409390(void);
+void thunk_static_init_unused_int30_00409f70(void);
+void thunk_static_init_unused_int30_00413b30(void);
+void thunk_static_init_unused_int30_00417480(void);
 #pragma data_seg(".CRT$XCU")
-static void (__cdecl *g_static_initializers[26])(void) = {
+static void (*g_static_initializers[26])(void) = {
   thunk_static_init_unused_int30_00401010,   /*  1: 0x00401000 */
   thunk_static_init_unused_f4096_00401030,   /*  2: 0x00401020 */
   thunk_static_init_unused_int30_00401300,   /*  3: 0x004012f0 */

@@ -4,6 +4,15 @@
 #include "game_tables.h"
 #include "io_emu.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_Cannot_Install_GIVEIO_SYS_Driver[58] = "Cannot Install GIVEIO.SYS Drivers\nPlease Check Your Code.";  /* 0x004415dc string */
+static char lpCaption_00441618[4] = "PIU";  /* 0x00441618 char[4] */
+static char g_str_giveio[7] = "giveio";  /* 0x0044161c string */
+static char g_str_GIVEIO_SYS[11] = "GIVEIO.SYS";  /* 0x00441624 string */
+static char g_str__GIVEIO_SYS[12] = "\\GIVEIO.SYS";  /* 0x00441630 string */
+static char g_str_____giveio[11] = "\\\\.\\giveio";  /* 0x0044163c string */
+static HANDLE g_giveio_handle;
+
 /* 0x0041c9e0 install_giveio_driver, 0x0041cab0 start_giveio_service: rebuild:
    not needed, the port I/O is emulated (io_emu.c) and open_giveio_device
    loads no driver. The original copied GIVEIO.SYS into the system directory
@@ -23,7 +32,7 @@
 #include <io.h>
 
 /* 0x0041c9e0 */
-int __cdecl install_giveio_driver(void)
+int install_giveio_driver(void)
 {
   UINT path_len;
   int access_result;
@@ -56,7 +65,7 @@ int __cdecl install_giveio_driver(void)
 }
 
 /* 0x0041cab0 */
-int __cdecl start_giveio_service(void)
+int start_giveio_service(void)
 {
   SC_HANDLE hSCManager;
   SC_HANDLE hService;
@@ -79,7 +88,7 @@ retry:
 }
 
 /* 0x0041cb50 */
-int __cdecl open_giveio_device(void)
+int open_giveio_device(void)
 {
   g_giveio_handle =
        CreateFileA(g_str_____giveio,0x80000000,0,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
@@ -96,14 +105,14 @@ int __cdecl open_giveio_device(void)
 }
 
 /* 0x0041cbb0 */
-void __cdecl port_out_byte(ushort port,byte value)
+void port_out_byte(ushort port,byte value)
 {
   _outp(port,value);
   return;
 }
 
 /* 0x0041cbc0 */
-ushort __cdecl port_in_word(ushort port)
+ushort port_in_word(ushort port)
 {
   ushort port_value;
   
@@ -116,7 +125,7 @@ ushort __cdecl port_in_word(ushort port)
 }
 
 /* 0x0041cbe0 */
-void __cdecl port_out_word(ushort port,ushort value)
+void port_out_word(ushort port,ushort value)
 {
   _outpw(port,value);
   return;
@@ -127,7 +136,7 @@ void __cdecl port_out_word(ushort port,ushort value)
    kernel driver if needed) to get user-mode port access; WinMain refuses to
    start without it. The rebuild has no port hardware (see port_in_word), so it
    reports success and loads no driver. */
-int __cdecl open_giveio_device(void)
+int open_giveio_device(void)
 {
   return 1;
 }
@@ -137,20 +146,20 @@ int __cdecl open_giveio_device(void)
    to io_emu.c, which models the board: pad sensors and buttons, the EEPROM,
    lamps and coin counters. */
 /* 0x0041cbb0 */
-void __cdecl port_out_byte(ushort port,byte value)
+void port_out_byte(ushort port,byte value)
 {
   io_emu_out(port,value);
   return;
 }
 
 /* 0x0041cbc0 */
-ushort __cdecl port_in_word(ushort port)
+ushort port_in_word(ushort port)
 {
   return io_emu_in(port);
 }
 
 /* 0x0041cbe0 */
-void __cdecl port_out_word(ushort port,ushort value)
+void port_out_word(ushort port,ushort value)
 {
   io_emu_out(port,value);
   return;

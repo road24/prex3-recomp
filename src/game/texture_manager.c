@@ -4,8 +4,32 @@
 #include "game_tables.h"
 #include "plat.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_GL_EXT_paletted_texture[24] = "GL_EXT_paletted_texture";  /* 0x00441180 string */
+static char g_str_glColorTable[13] = "glColorTable";  /* 0x00441198 string */
+static char g_str_OpenGL_Extensions____s[24] = "OpenGL Extensions : %s\n";  /* 0x004411a8 string */
+static char g_str_TM___tmInit__[15] = "TM : tmInit()\n";  /* 0x004411c0 string */
+static char g_str_TM___tmShutdown____tex__d_load__[35] = "TM : tmShutdown(), tex:%d load:%d\n";  /* 0x004411d0 string */
+static char g_str_TM_____tmLoad___s___fail[26] = "TM : - tmLoad( %s ) fail\n";  /* 0x004411f4 string */
+static char g_str_TM___Texture_Full___Empty_slot_n[42] = "TM : Texture Full - Empty slot not found\n";  /* 0x00441210 string */
+static char g_str__PNG[5] = ".PNG";  /* 0x0044123c char[5] */
+static char g_str_Read_Error[11] = "Read Error";  /* 0x00441244 string */
+static byte g_tm_palette[768];
+static int g_tm_png_res_handle;
+static TextureSlot g_tm_slots[128];
+static int g_tm_paletted_supported;
+static int g_tm_full_count;
+static int g_tm_load_count;
+static uint g_tm_init_write_only_0;  /* one reference: tm_init stores 0 (0x419729); never read, meaning unproven */
+static int g_tm_load_tag;
+static char g_tm_png_path[64];  /* tm_decode_png_from_res: strncpy of the texture name (0x3c), extension replaced by ".PNG", passed to res_fopen; no other reference */
+static int g_tm_wrap_mode;
+static GlColorTableFn *g_glColorTable;
+/* used by other files too: declared in piu32.h */
+byte g_tm_pixel_buffer[262144];  /* 0x00efeca8 */
+
 /* 0x004196b0 */
-int __cdecl tm_init(void)
+int tm_init(void)
 {
   byte *extensions;
   int has_paletted;
@@ -32,7 +56,7 @@ int __cdecl tm_init(void)
 }
 
 /* 0x00419760 */
-int __cdecl tm_shutdown(void)
+int tm_shutdown(void)
 {
   int freed_count;
   
@@ -42,14 +66,14 @@ int __cdecl tm_shutdown(void)
 }
 
 /* 0x00419790 */
-void __cdecl tm_set_load_tag(int tag)
+void tm_set_load_tag(int tag)
 {
   g_tm_load_tag = tag;
   return;
 }
 
 /* 0x004197a0 */
-int __cdecl tm_load_texture(char *name)
+int tm_load_texture(char *name)
 {
   int slot;
   intptr_t format;
@@ -112,7 +136,7 @@ int __cdecl tm_load_texture(char *name)
 }
 
 /* 0x004199b0 */
-int __cdecl tm_find_texture(char *name)
+int tm_find_texture(char *name)
 {
   int i;
 
@@ -125,7 +149,7 @@ int __cdecl tm_find_texture(char *name)
 }
 
 /* 0x004199f0 */
-int __cdecl tm_get_blank_slot(void)
+int tm_get_blank_slot(void)
 {
   int i;
 
@@ -138,7 +162,7 @@ int __cdecl tm_get_blank_slot(void)
 }
 
 /* 0x00419a10 */
-int __cdecl tm_free_all_textures(void)
+int tm_free_all_textures(void)
 {
   int count;
   uint *textures;
@@ -157,7 +181,7 @@ int __cdecl tm_free_all_textures(void)
 }
 
 /* 0x00419a50 */
-int __cdecl tm_free_textures_by_tag(int tag)
+int tm_free_textures_by_tag(int tag)
 {
   int count;
   int i;
@@ -174,14 +198,14 @@ int __cdecl tm_free_textures_by_tag(int tag)
 }
 
 /* 0x00419aa0 */
-int __cdecl tm_bind_texture(int texture)
+int tm_bind_texture(int texture)
 {
   glBindTexture(0xde1,g_tm_slots[texture].gl_texture);
   return 1;
 }
 
 /* 0x00419ad0 */
-int __cdecl tm_set_wrap_mode(int gl_wrap)
+int tm_set_wrap_mode(int gl_wrap)
 {
   int ok = 0;
   if (gl_wrap == 0x2900) {
@@ -199,7 +223,7 @@ int __cdecl tm_set_wrap_mode(int gl_wrap)
 }
 
 /* 0x00419b00 */
-int __cdecl tm_get_texture_info(int texture,int *width,int *height,int *bits_per_pixel,char *name)
+int tm_get_texture_info(int texture,int *width,int *height,int *bits_per_pixel,char *name)
 {
   *width = (int)g_tm_slots[texture].width;
   *height = (int)g_tm_slots[texture].height;
@@ -209,7 +233,7 @@ int __cdecl tm_get_texture_info(int texture,int *width,int *height,int *bits_per
 }
 
 /* 0x00419b50 */
-int __cdecl tm_decode_png_from_res(char *name,TextureSlot *slot)
+int tm_decode_png_from_res(char *name,TextureSlot *slot)
 {
   int row_bytes;
   byte **rows;
@@ -308,7 +332,7 @@ int __cdecl tm_decode_png_from_res(char *name,TextureSlot *slot)
 }
 
 /* 0x00419e70 */
-void __cdecl png_read_from_res_callback(void *png_ptr,byte *data,uint length)
+void png_read_from_res_callback(void *png_ptr,byte *data,uint length)
 {
   uint bytes_read;
   

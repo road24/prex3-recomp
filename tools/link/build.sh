@@ -26,7 +26,6 @@ mkdir -p "$WORK/tree/third_party"
 rsync -a "$ROOT/third_party/libpng-1.2.5" "$ROOT/third_party/zlib-1.1.4" "$WORK/tree/third_party/"
 rsync -a --delete "$SHIM/" "$WORK/shim/"
 grep -rl 'long long' "$WORK/tree/src" | xargs -r sed -i 's/unsigned long long/unsigned __int64/g; s/long long/__int64/g'
-sed -i -E 's/^#define ([A-Za-z_0-9]+) \(\*\(piu_t_([A-Za-z_0-9]+) \*\)\(g_piu_bss \+ PIU_BSS_[A-Za-z_0-9]+\)\)(.*)$/extern piu_t_\2 \1;\3/' "$WORK/tree/src/generated/piu32.h"
 sed -i '/^#define _Static_assert static_assert$/d; /^#define _Alignof alignof$/d' "$WORK/tree/src/generated/piu32.h"
 python3 - "$WORK/tree/src/generated/piu32.h" <<'PY'
 import sys

@@ -52,6 +52,7 @@ why it runs the original and a rebuilt executable alike.
 make -C tools/hooks                                 # build/hooks/dsound.dll
 tools/hooks/run_hooked.sh tests/boot_to_start.piu   # one scenario on bin/PIU32.EXE, exit 0 on PASS
 tools/hooks/run_all.sh                              # all scenarios on bin/PIU32.EXE
+# the two --rebuilt commands link the game first: run them on the tag v1.0-exact
 tools/hooks/run_all.sh --rebuilt                    # link first, skip the lock check, run all 17
 PIU_NULLPACK=1 tools/hooks/run_all.sh --rebuilt     # the free-play build (see PATCHES.md)
 ```

@@ -4,8 +4,29 @@
 #include <ctype.h>
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_AUDIO_085_AUD[14] = "AUDIO\\085.AUD";  /* 0x0043fdfc string */
+static char g_str_AL_FRAME_SPR[13] = "AL_FRAME.SPR";  /* 0x0043fe0c string */
+static char g_str_BGA_085_DAT[12] = "BGA\\085.DAT";  /* 0x0043fe4c string */
+static char g_str__07d[5] = "%07d";  /* 0x0043fe58 char[5] */
+static char g_str__02d[5] = "%02d";  /* 0x0043fe6c char[5] */
+static int g_name_entry_write_only_0;  /* one reference: name_entry_init stores 0 (0x406dba); never read, meaning unproven */
+static int g_name_entry_write_only_11;  /* one reference: name_entry_init stores 0xb (0x406dc0); never read, meaning unproven */
+static int g_name_entry_p2_pending;
+static int g_name_entry_p1_pending;
+static int g_name_wheel_repeat;
+static int g_name_entry_cursor;
+static char g_name_entry_p2_name[4];
+static char g_name_entry_p1_name[4];
+static Sprite g_name_entry_frame_sprite;
+static int g_name_wheel_index;
+/* used by other files too: declared in piu32.h */
+Bga g_bga_scene;  /* 0x00815bc0 */
+int g_big_font_textures[4];  /* 0x00ed20bc */
+int g_ranking_sub_frame;  /* 0x00ed30e8 */
+
 /* 0x00406cc0 */
-int __cdecl find_highscore_rank(uint score)
+int find_highscore_rank(uint score)
 {
   int rank;
   uint *entry_score;
@@ -23,7 +44,7 @@ int __cdecl find_highscore_rank(uint score)
 }
 
 /* 0x00406ce0 */
-void __cdecl name_entry_init(void)
+void name_entry_init(void)
 {
   int rank;
   
@@ -71,7 +92,7 @@ void __cdecl name_entry_init(void)
 }
 
 /* 0x00406e40 */
-int __cdecl wrap_name_charset_index(int index)
+int wrap_name_charset_index(int index)
 {
   if (index >= 0x3a) {
     return index - 0x3a;
@@ -83,7 +104,7 @@ int __cdecl wrap_name_charset_index(int index)
 }
 
 /* 0x00406e60 */
-void __cdecl name_entry_draw_wheel_char(float x,float y,char ch,float angle,float scale,float alpha)
+void name_entry_draw_wheel_char(float x,float y,char ch,float angle,float scale,float alpha)
 {
   int ch_00;
   
@@ -110,7 +131,7 @@ void __cdecl name_entry_draw_wheel_char(float x,float y,char ch,float angle,floa
 }
 
 /* 0x00406f90 */
-void __cdecl name_entry_intro_frame(void)
+void name_entry_intro_frame(void)
 {
   int player;
   char *name;
@@ -246,7 +267,7 @@ void __cdecl name_entry_intro_frame(void)
 }
 
 /* 0x00407610 */
-void __cdecl draw_two_digit_number_font4(int x,int y,int value)
+void draw_two_digit_number_font4(int x,int y,int value)
 {
   int digits_left;
   
@@ -264,7 +285,7 @@ void __cdecl draw_two_digit_number_font4(int x,int y,int value)
 }
 
 /* 0x00407680 */
-void __cdecl draw_digit_font4(int x,int y,int digit)
+void draw_digit_font4(int x,int y,int digit)
 {
   float s;
   float u;
@@ -300,7 +321,7 @@ static float name_wheel_scale(int slot)
 #endif
 #define NAME_WHEEL_T ((float)frame * 0.05f)
 
-void __cdecl name_entry_draw_wheel(int direction,int frame)
+void name_entry_draw_wheel(int direction,int frame)
 {
   int delta;   /* character offset of the scroll: -1, +1 or 0 */
   int i = 0;   /* dead initialiser: it makes the compiler add delta before i in index + delta + i */
@@ -438,13 +459,13 @@ void __cdecl name_entry_draw_wheel(int direction,int frame)
 }
 
 /* 0x00407d70 */
-float __cdecl lerp(float a,float b,float t)
+float lerp(float a,float b,float t)
 {
   return (b - a) * t + a;
 }
 
 /* 0x00407d90 */
-void __cdecl name_entry_input_frame(void)
+void name_entry_input_frame(void)
 {
   int value;
   int player;
@@ -668,7 +689,7 @@ void __cdecl name_entry_input_frame(void)
 }
 
 /* 0x00408550 */
-void __cdecl name_entry_end(void)
+void name_entry_end(void)
 {
   music_stop();
   tm_free_textures_by_tag(2);

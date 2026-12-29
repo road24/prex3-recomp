@@ -3,8 +3,18 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_mirror[7] = "mirror";  /* 0x00440140 string */
+static char g_str_random[7] = "random";  /* 0x00440148 string */
+static char g_str_sync[5] = "sync";  /* 0x00440150 char[5] */
+static char g_str_nonstep[8] = "nonstep";  /* 0x00440158 string */
+static char g_str_mode____nonstep__sync__random__m[45] = "      mode - [nonstep, sync, random, mirror]";  /* 0x00440160 string */
+static char g_str__mode_step_mode[16] = "/mode step_mode";  /* 0x00440190 string */
+/* used by other files too: declared in piu32.h */
+int g_mode_flags;  /* 0x00ed53b8 */
+
 /* 0x0040fa20 */
-void __cdecl cmd_mode(void)
+void cmd_mode(void)
 {
   int cmp_result;
   
@@ -39,7 +49,7 @@ void __cdecl cmd_mode(void)
 }
 
 /* 0x0040faf0 */
-void __cdecl swap_bytes(byte *a,byte *b)
+void swap_bytes(byte *a,byte *b)
 {
   byte tmp;
   
@@ -53,7 +63,7 @@ void __cdecl swap_bytes(byte *a,byte *b)
 /* 0x0040fb10 */
 /* Every block, its sub-blocks while num_lines is not 0 (unbounded, as in the
    original), every 10-byte row. */
-void __cdecl clear_outer_columns_for_half_double(void)
+void clear_outer_columns_for_half_double(void)
 {
   int block;
   int sub;
@@ -75,7 +85,7 @@ void __cdecl clear_outer_columns_for_half_double(void)
 /* 0x0040fbc0 */
 /* 0x0040fbc0 */
 /* indexed, see clear_outer_columns_for_half_double */
-void __cdecl apply_mode_sync(void)
+void apply_mode_sync(void)
 {
   int block;
   int sub;
@@ -99,7 +109,7 @@ void __cdecl apply_mode_sync(void)
 
 /* 0x0040fca0 */
 /* 0x0040fca0 */
-int __cdecl get_long_note_code(int block,int sub_block,int row,int column)
+int get_long_note_code(int block,int sub_block,int row,int column)
 {
   BYTE code;
   
@@ -117,7 +127,7 @@ int __cdecl get_long_note_code(int block,int sub_block,int row,int column)
 }
 
 /* 0x0040fcf0 */
-int __cdecl count_long_notes_in_range(int block,int sub_block,int row,int first_column,int last_column)
+int count_long_notes_in_range(int block,int sub_block,int row,int first_column,int last_column)
 {
   int code;
   int count;
@@ -139,7 +149,7 @@ int __cdecl count_long_notes_in_range(int block,int sub_block,int row,int first_
 /* indexed, see clear_outer_columns_for_half_double. The original has the five
    random swaps written out. The two arguments are the same expression and the
    swap is symmetric, so their evaluation order does not change the result. */
-void __cdecl shuffle_columns_range(int first_column,int last_column)
+void shuffle_columns_range(int first_column,int last_column)
 {
   int block;
   int sub;
@@ -182,7 +192,7 @@ void __cdecl shuffle_columns_range(int first_column,int last_column)
 }
 
 /* 0x00410030 */
-void __cdecl apply_mode_random(void)
+void apply_mode_random(void)
 {
   if (g_select_channel != 7) {
     if (((g_game_flags & 0xa80) != 0) &&
@@ -206,7 +216,7 @@ void __cdecl apply_mode_random(void)
 
 /* 0x004100a0 */
 /* indexed, see clear_outer_columns_for_half_double */
-void __cdecl apply_mode_mirror(void)
+void apply_mode_mirror(void)
 {
   int block;
   int sub;

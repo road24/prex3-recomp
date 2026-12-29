@@ -4,7 +4,7 @@
 #include "game_tables.h"
 
 /* 0x00409580 */
-void __cdecl draw_icon_frame_at(int x,int y,int icon)
+void draw_icon_frame_at(int x,int y,int icon)
 {
   glTranslatef((float)x,(float)y,0.0);
   draw_textured_frame_quad(g_sprite_arrow541.frames + icon);
@@ -13,7 +13,7 @@ void __cdecl draw_icon_frame_at(int x,int y,int icon)
 }
 
 /* 0x004095f0 */
-void __cdecl draw_mode_and_stage_icons(void)
+void draw_mode_and_stage_icons(void)
 {
   glColor3f(1.0f,1.0f,1.0f);
   if ((g_game_flags & 1) != 0) {
@@ -217,7 +217,7 @@ nodraw:
 }
 
 /* 0x00409c10 */
-void __cdecl draw_textured_quad_44x45(int cell)
+void draw_textured_quad_44x45(int cell)
 {
   float s;
   float t;
@@ -242,7 +242,7 @@ void __cdecl draw_textured_quad_44x45(int cell)
 }
 
 /* 0x00409cd0 */
-void __cdecl combo_draw(int combo)
+void combo_draw(int combo)
 {
   int i;
   int n;
@@ -259,7 +259,7 @@ void __cdecl combo_draw(int combo)
 }
 
 /* 0x00409d40 */
-void __cdecl draw_number_digits(int x,int y,int value,int digits)
+void draw_number_digits(int x,int y,int value,int digits)
 {
   tm_bind_texture(g_font_texture);
   if (0 < digits) {
@@ -274,7 +274,7 @@ void __cdecl draw_number_digits(int x,int y,int value,int digits)
 }
 
 /* 0x00409d90 */
-void __cdecl draw_digit_font_tga(int x,int y,int digit)
+void draw_digit_font_tga(int x,int y,int digit)
 {
   float s;
   float t;
@@ -302,7 +302,7 @@ void __cdecl draw_digit_font_tga(int x,int y,int digit)
 /* Rewritten from the assembly (0x00409e80-0x00409f5b), when Ghidra still had a
    wrong stack purge for draw_digit_font_tga (fixed 2026-10-05). The original
    reuses the y argument slot for roll. */
-void __cdecl draw_number_rolling(int x,int y,int value,int digits,int frame)
+void draw_number_rolling(int x,int y,int value,int digits,int frame)
 {
   int i;
   int settled;    /* digits from the right that show their final value */

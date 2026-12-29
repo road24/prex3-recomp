@@ -4,8 +4,12 @@
 #include <ctype.h>
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static int g_split_path_field_lengths[2];
+static char g_split_path_fields[2][300];
+
 /* 0x00402fd0 */
-int __cdecl split_whitespace_tokens(char **out_tokens,char *line)
+int split_whitespace_tokens(char **out_tokens,char *line)
 {
   int in_token = 0;
   int count = 0;
@@ -29,7 +33,7 @@ int __cdecl split_whitespace_tokens(char **out_tokens,char *line)
 }
 
 /* 0x00403070 */
-int __cdecl ex_fgets(char *buf,int max_len,int file)
+int ex_fgets(char *buf,int max_len,int file)
 {
   int i;
   char c;
@@ -46,7 +50,7 @@ int __cdecl ex_fgets(char *buf,int max_len,int file)
 }
 
 /* 0x004030f0 */
-int __cdecl split_path_name_ext(char *path,char **out_name,char **out_ext)
+int split_path_name_ext(char *path,char **out_name,char **out_ext)
 {
   int len;
   int i;
@@ -76,7 +80,7 @@ int __cdecl split_path_name_ext(char *path,char **out_name,char **out_ext)
 }
 
 /* 0x004031a0 */
-void __cdecl str_to_lower_inplace(char *s)
+void str_to_lower_inplace(char *s)
 {
   uint i;
 
@@ -88,7 +92,7 @@ void __cdecl str_to_lower_inplace(char *s)
 }
 
 /* 0x004031f0 */
-int __cdecl init_stub_returns_1(void)
+int init_stub_returns_1(void)
 {
   return 1;
 }

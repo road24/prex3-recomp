@@ -4,10 +4,21 @@
 #include "game_tables.h"
 #include "vfs.h"   /* rebuild: file access through the VFS */
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str__02x__02x__02x__02x__02x__02x__0[46] = "%02x %02x %02x %02x %02x %02x %02x %02x %02x\n";  /* 0x0043a5e4 string */
+static char g_str____OK[7] = "...OK\n";  /* 0x0043a614 string */
+static char g_str____FALSE[10] = "...FALSE\n";  /* 0x0043a61c string */
+static char g_str_piukey_cfg[11] = "piukey.cfg";  /* 0x0043a628 string */
+static char g_str_KEYInitialize___LOADING_PIUKEY_C[36] = "KEYInitialize : LOADING PIUKEY.CFG\n";  /* 0x0043a634 string */
+static byte g_piukey_scancodes[18];
+/* used by other files too: declared in piu32.h */
+uint g_game_input;  /* 0x00ecac54 */
+LogObject g_log_object;  /* 0x00ecac5c */
+
 /* 0x00403db0 */
 /* rebuild: the original read the two lines with fscanf on a text-mode FILE */
 #ifdef PIU_ORIGINAL
-void __cdecl load_piukey_config(void)
+void load_piukey_config(void)
 
 {
   void *stream;
@@ -45,7 +56,7 @@ void __cdecl load_piukey_config(void)
   return;
 }
 #else
-void __cdecl load_piukey_config(void)
+void load_piukey_config(void)
 {
   void *stream;
   char line[256];   /* rebuild: each line is read with vfs_gets and scanned */
@@ -85,7 +96,7 @@ void __cdecl load_piukey_config(void)
 #endif
 
 /* 0x00403f00 */
-void __cdecl apply_keyboard_game_input(int key)
+void apply_keyboard_game_input(int key)
 {
   switch(key) {
   case 2:

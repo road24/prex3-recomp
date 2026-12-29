@@ -3,6 +3,10 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static BYTE g_hangul_glyph_buffer[32];
+static byte g_han_char_bytes[2];  /* draw_text_string: lead byte to [1] (0x406836), trail byte to [0] (0x406845); never read back */
+
 /* 0x00406550 (constructor), 0x00406560 (scalar deleting destructor: made by the compiler), 0x00406580 (destructor) */
 Han::Han()
 {
@@ -141,7 +145,7 @@ void Han::draw_text_string(float x,float y,char *text)
 }
 
 /* 0x004068a0 */
-void __cdecl draw_text_printf(Han *han,float x,float y,char *fmt,...)
+void draw_text_printf(Han *han,float x,float y,char *fmt,...)
 {
   char text [128];
   va_list args;

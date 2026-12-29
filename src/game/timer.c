@@ -3,8 +3,17 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static byte g_post_display_value;
+static int g_coin2_poll_result;
+static uint g_uptime_seconds;
+static int g_coin1_poll_result;
+static int g_media_tick;
+static uint g_uptime_ticks;
+static uint g_scene_timer_ticks;
+
 /* 0x00405500 */
-void __cdecl timer_tick_240hz(void)
+void timer_tick_240hz(void)
 {
   g_uptime_ticks = g_uptime_ticks + 1;
   g_media_tick = g_media_tick + 1;
@@ -38,32 +47,32 @@ void __cdecl timer_tick_240hz(void)
 }
 
 /* 0x00405600 */
-int __cdecl get_uptime_ticks(void)
+int get_uptime_ticks(void)
 {
   return g_uptime_ticks;
 }
 
 /* 0x00405610 */
-void __cdecl set_media_tick(int tick)
+void set_media_tick(int tick)
 {
   g_media_tick = tick;
   return;
 }
 
 /* 0x00405620 */
-int __cdecl get_media_tick(void)
+int get_media_tick(void)
 {
   return g_media_tick;
 }
 
 /* 0x00405630 */
-int __cdecl get_scene_timer_ticks(void)
+int get_scene_timer_ticks(void)
 {
   return g_scene_timer_ticks;
 }
 
 /* 0x00405640 */
-void __cdecl reset_scene_timer(void)
+void reset_scene_timer(void)
 {
   g_scene_timer_ticks = 0;
   return;

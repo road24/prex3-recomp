@@ -3,8 +3,16 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_ExFileOpen_[35] = "ExFileOpen: \xb9\xad\xc0\xbd \xc6\xc4\xc0\xcf\xc0\xbb \xbf\xad\xc1\xf6 \xb8\xf8\xc7\xd4\n";  /* 0x004424e0 char[35] */
+static char g_str_ExFileOpen___[49] = "ExFileOpen: \xc7\xf6\xc0\xe7 \xbb\xe7\xbf\xeb\xc1\xdf\xc0\xce \xc6\xc4\xc0\xcf \xb9\xad\xc0\xbd\xc0\xcc \xc0\xd6\xbd\xc0\xb4\xcf\xb4\xd9.\n";  /* 0x00442504 char[49] */
+static ExFileHeader g_ex_file_header;
+static ExFileHandle g_ex_file_handles[10];
+static ExFileEntry g_ex_file_entries[1000];
+static intptr_t g_ex_file_handle;  /* rebuild: holds a pointer */
+
 /* 0x0041db80 */
-void __cdecl init_ex_file(void)
+void init_ex_file(void)
 {
   int i;
   
@@ -18,7 +26,7 @@ void __cdecl init_ex_file(void)
 }
 
 /* 0x0041dbb0 */
-int __cdecl ex_file_open(char *path)
+int ex_file_open(char *path)
 {
   int retries;
 
@@ -53,7 +61,7 @@ int __cdecl ex_file_open(char *path)
 }
 
 /* 0x0041dcc0 */
-int __cdecl ex_fopen(char *name,char *mode)
+int ex_fopen(char *name,char *mode)
 {
   int entry;
   int handle;
@@ -82,7 +90,7 @@ int __cdecl ex_fopen(char *name,char *mode)
 }
 
 /* 0x0041dd80 */
-DWORD __cdecl ex_fread(void *buf,int size,int count,int handle)
+DWORD ex_fread(void *buf,int size,int count,int handle)
 {
   DWORD bytes_read;
   DWORD position;
@@ -101,7 +109,7 @@ DWORD __cdecl ex_fread(void *buf,int size,int count,int handle)
 }
 
 /* 0x0041dde0 */
-void __cdecl ex_fclose(int handle)
+void ex_fclose(int handle)
 {
   g_ex_file_handles[handle].entry = -1;
   g_ex_file_handles[handle].position = -1;
@@ -109,7 +117,7 @@ void __cdecl ex_fclose(int handle)
 }
 
 /* 0x0041de00 */
-int __cdecl ex_feof(int handle)
+int ex_feof(int handle)
 {
   return (uint)(g_ex_file_handles[handle].position >=
                 g_ex_file_entries[g_ex_file_handles[handle].entry].size +
@@ -117,7 +125,7 @@ int __cdecl ex_feof(int handle)
 }
 
 /* 0x0041de30 */
-void __cdecl ex_file_close(void)
+void ex_file_close(void)
 {
   int i;
   

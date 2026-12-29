@@ -3,8 +3,57 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_8_9_TGA[8] = "8-9.TGA";  /* 0x004408e4 string */
+static char g_str_4_7_TGA[8] = "4-7.TGA";  /* 0x004408ec string */
+static char g_str_0_3_TGA[8] = "0-3.TGA";  /* 0x004408f4 string */
+static char g_str_diffnigh_spr[13] = "diffnigh.spr";  /* 0x004408fc string */
+static char g_str_difflcul_spr[13] = "difflcul.spr";  /* 0x0044090c string */
+static char g_str_BGA_099_DAT[12] = "BGA\\099.DAT";  /* 0x0044091c string */
+static char g_str_T_03d[6] = "T%03d";  /* 0x00440928 string */
+static char g_str_run__d__n[10] = "run %d -n";  /* 0x00440930 string */
+static char g_str_run__d__c[10] = "run %d -c";  /* 0x0044093c string */
+static char g_str_run__d__h[10] = "run %d -h";  /* 0x00440948 string */
+static char g_str_run__d__dv[11] = "run %d -dv";  /* 0x00440954 string */
+static char g_str_run__d__hd[11] = "run %d -hd";  /* 0x00440960 string */
+static char g_str_run__d__d[10] = "run %d -d";  /* 0x0044096c string */
+static char g_str_run__d__nm[11] = "run %d -nm";  /* 0x00440978 string */
+static char g_str_BGA_90_DAT[11] = "BGA\\90.DAT";  /* 0x00440984 string */
+static char g_str_run__s__d[10] = "run %s %d";  /* 0x00440990 string */
+static char g_str__d__n__demo[12] = "%d -n -demo";  /* 0x0044099c string */
+static char g_str__d__h__demo[12] = "%d -h -demo";  /* 0x004409a8 string */
+static Bga g_bga_song_select;
+static int g_song_select_centre_pressed;
+static char g_title_card_name[16];
+static char g_demo_step_args[16];
+static int g_song_select_frame_counter_00ed542c;
+static int g_song_select_last_beep;
+static int g_song_select_list_frame;
+static byte g_step_code_buffer9[2][9];
+static char g_song_select_run_command[64];
+static int g_song_select_bg_frame;
+static int g_song_select_digit_textures[3];
+static int g_song_select_move_frame;
+static byte g_step_code_buffer5[2][5];
+static byte g_step_code_buffer6[2][6];
+static Sprite g_difficulty_icon_sprite;
+static int g_song_preview_playing;
+static char g_demo_run_command[64];
+static Sprite g_difficulty_icon_nightmare_sprite;
+static int g_song_select_seconds_left;
+static int g_song_select_highlight_panel;
+static int g_demo_use_hard_list;
+/* used by other files too: declared in piu32.h */
+int g_song_list_count;  /* 0x00ed5418 */
+StageSlot g_song_list[200];  /* 0x00ed5438 */
+int g_song_list_cursor[7];  /* 0x00ed57bc */
+SongModeList g_song_mode_lists[10];  /* 0x00ed5838 */
+StageSlot g_stage_slots[450];  /* 0x00ed68a0 */
+int g_select_channel;  /* 0x00edabbc */
+int g_wheel_scroll_direction;  /* 0x00edabc4 */
+
 /* 0x004135b0 */
-void __cdecl song_select_handle_late_join(void)
+void song_select_handle_late_join(void)
 {
   if (get_credit_count() != 0) {
     if (((g_game_flags & 1) == 0) && ((g_game_input & 4) != 0)) {
@@ -54,7 +103,7 @@ void __cdecl song_select_handle_late_join(void)
 }
 
 /* 0x00413740 */
-void __cdecl draw_difficulty_icons(int x,int y,int count)
+void draw_difficulty_icons(int x,int y,int count)
 {
   int swing;
   
@@ -101,25 +150,25 @@ void __cdecl draw_difficulty_icons(int x,int y,int count)
 }
 
 /* 0x004138c0 */
-void __cdecl clear_step_code_buffer9(int player)
+void clear_step_code_buffer9(int player)
 {
   memset(g_step_code_buffer9[player],0,9);
 }
 
 /* 0x004138e0 */
-void __cdecl clear_step_code_buffer5(int player)
+void clear_step_code_buffer5(int player)
 {
   memset(g_step_code_buffer5[player],0,5);
 }
 
 /* 0x00413900 */
-void __cdecl clear_step_code_buffer6(int player)
+void clear_step_code_buffer6(int player)
 {
   memset(g_step_code_buffer6[player],0,6);
 }
 
 /* 0x00413920 */
-void __cdecl check_step_codes_p1(void)
+void check_step_codes_p1(void)
 {
   int i;
   uint old_game_flags;
@@ -212,7 +261,7 @@ void __cdecl check_step_codes_p1(void)
 }
 
 /* 0x00413b60 */
-void __cdecl check_step_codes_p2(void)
+void check_step_codes_p2(void)
 {
   int i;
   uint old_game_flags;
@@ -305,7 +354,7 @@ void __cdecl check_step_codes_p2(void)
 }
 
 /* 0x00413d60 */
-void __cdecl push_step_code_buffer9(int player,byte code)
+void push_step_code_buffer9(int player,byte code)
 {
   int i;
 
@@ -322,7 +371,7 @@ void __cdecl push_step_code_buffer9(int player,byte code)
 }
 
 /* 0x00413d90 */
-void __cdecl push_step_code_buffer5(int player,byte code)
+void push_step_code_buffer5(int player,byte code)
 {
   int i;
 
@@ -339,7 +388,7 @@ void __cdecl push_step_code_buffer5(int player,byte code)
 }
 
 /* 0x00413dc0 */
-void __cdecl push_step_code_buffer6(int player,byte code)
+void push_step_code_buffer6(int player,byte code)
 {
   int i;
 
@@ -356,7 +405,7 @@ void __cdecl push_step_code_buffer6(int player,byte code)
 }
 
 /* 0x00413df0 */
-void __cdecl song_select_feed_step_codes(void)
+void song_select_feed_step_codes(void)
 {
   uint pad_bits;
   
@@ -436,7 +485,7 @@ void __cdecl song_select_feed_step_codes(void)
 }
 
 /* 0x00413ff0 */
-void __cdecl song_select_init(void)
+void song_select_init(void)
 {
   int remaining;
   int *cursor;
@@ -508,7 +557,7 @@ void __cdecl song_select_init(void)
 }
 
 /* 0x004141a0 */
-void __cdecl song_select_draw_banner_intro(int frame)
+void song_select_draw_banner_intro(int frame)
 {
   int list_index;
   
@@ -633,7 +682,7 @@ void __cdecl song_select_draw_banner_intro(int frame)
    and do not change any value: the explicit (float) cast in the direction == 2 branch keeps the compiler from
    merging it with the direction == 1 branch, (double)shift stops it from sharing (float)shift with the centre
    banner, and slide2 is a separate variable. */
-void __cdecl song_select_draw_banner_carousel(int direction,float progress)
+void song_select_draw_banner_carousel(int direction,float progress)
 {
   float offset;
   int shift;
@@ -836,7 +885,7 @@ void __cdecl song_select_draw_banner_carousel(int direction,float progress)
 }
 
 /* 0x00415110 */
-void __cdecl song_select_intro_frame(void)
+void song_select_intro_frame(void)
 {
   if ((g_game_input & 0x10000) != 0) {
     song_select_confirm();
@@ -936,7 +985,7 @@ update_list_frame:
 }
 
 /* 0x00415550 */
-void __cdecl song_select_frame(void)
+void song_select_frame(void)
 {
   int cursor;
   int pressed_frame;
@@ -1457,7 +1506,7 @@ void __cdecl song_select_frame(void)
 }
 
 /* 0x004169a0 */
-void __cdecl song_select_confirm(void)
+void song_select_confirm(void)
 {
   int list_index;
   int song_index;
@@ -1528,7 +1577,7 @@ void __cdecl song_select_confirm(void)
 }
 
 /* 0x00416ad0 */
-void __cdecl enable_all_song_slots(void)
+void enable_all_song_slots(void)
 {
   int slot_count;
   int i;
@@ -1545,7 +1594,7 @@ void __cdecl enable_all_song_slots(void)
 }
 
 /* 0x00416af0 */
-void __cdecl build_song_list_for_mode(void)
+void build_song_list_for_mode(void)
 {
   StageSlot *slot;
   int remaining;
@@ -1569,7 +1618,7 @@ void __cdecl build_song_list_for_mode(void)
 }
 
 /* 0x00416b30 */
-void __cdecl load_song_banner_textures(void)
+void load_song_banner_textures(void)
 {
   int i;
   
@@ -1585,7 +1634,7 @@ void __cdecl load_song_banner_textures(void)
 }
 
 /* 0x00416b80 */
-int __cdecl wrap_song_list_index(int index)
+int wrap_song_list_index(int index)
 {
   if (index < 0) {
     index = index + g_song_list_count;
@@ -1597,7 +1646,7 @@ int __cdecl wrap_song_list_index(int index)
 }
 
 /* 0x00416ba0 */
-void __cdecl draw_banner_half(int half)
+void draw_banner_half(int half)
 {
   float t;
   
@@ -1618,7 +1667,7 @@ void __cdecl draw_banner_half(int half)
 }
 
 /* 0x00416c40 */
-void __cdecl draw_song_banner(int song_id)
+void draw_song_banner(int song_id)
 {
   int i;
   int half;
@@ -1636,7 +1685,7 @@ void __cdecl draw_song_banner(int song_id)
 }
 
 /* 0x00416c80 */
-void __cdecl start_demo_play(int index)
+void start_demo_play(int index)
 {
   int slot_index;
   

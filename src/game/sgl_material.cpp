@@ -3,6 +3,14 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_error__sgl_CreateMaterial___Can__0043a0cc[52] = "error: sgl_CreateMaterial - Can't allocate memory \n";  /* 0x0043a0cc string */
+static char g_str_error__sgl_CreateMaterial___Can__0043a100[72] = "error: sgl_CreateMaterial - Can't register over max material num - %d \n";  /* 0x0043a100 string */
+static char g_sgl_material_names[500][32];
+static SglMaterial g_sgl_materials[500];
+static int g_sgl_material_used[500];
+static int g_sgl_material_count;
+
 #ifdef PIU_ORIGINAL
 /* the original allocates these arrays with operator new and releases them with operator delete (calls to 0x00429d4d
    and 0x00429d5b, not to malloc/free) */
@@ -11,7 +19,7 @@
 #endif
 
 /* 0x004014c0 */
-void __cdecl static_init_materials_500(void)
+void static_init_materials_500(void)
 {
   SglMaterial *material;
   int remaining;
@@ -27,7 +35,7 @@ void __cdecl static_init_materials_500(void)
 }
 
 /* 0x004014e0 */
-int __cdecl sgl_clear_material_table(void)
+int sgl_clear_material_table(void)
 {
   g_sgl_material_count = 0;
   memset(g_sgl_material_used,0,2000);
@@ -36,14 +44,14 @@ int __cdecl sgl_clear_material_table(void)
 
 #ifdef PIU_ORIGINAL
 /* 0x00401500: `jmp sgl_clear_material_table`. sgl_free_materials_and_textures calls this one. */
-int __cdecl thunk_sgl_clear_material_table(void)
+int thunk_sgl_clear_material_table(void)
 {
   return sgl_clear_material_table();
 }
 #endif
 
 /* 0x00401510 */
-int __cdecl sgl_find_material(char *name)
+int sgl_find_material(char *name)
 {
   int i;
   int found;
@@ -65,7 +73,7 @@ int __cdecl sgl_find_material(char *name)
 }
 
 /* 0x004015a0 */
-int __cdecl sgl_get_blank_material_slot(void)
+int sgl_get_blank_material_slot(void)
 {
   int i;
   
@@ -80,7 +88,7 @@ int __cdecl sgl_get_blank_material_slot(void)
 }
 
 /* 0x004015c0 */
-int __cdecl sgl_create_material(SglMaterial *src)
+int sgl_create_material(SglMaterial *src)
 {
   bool allocated;
   int id;
@@ -116,7 +124,7 @@ int __cdecl sgl_create_material(SglMaterial *src)
 }
 
 /* 0x00401740 */
-void __cdecl sgl_delete_material(int id)
+void sgl_delete_material(int id)
 {
   if (g_sgl_material_used[id] != 0) {
     g_sgl_material_used[id] = 0;
@@ -127,7 +135,7 @@ void __cdecl sgl_delete_material(int id)
 }
 
 /* 0x00401780 */
-int __cdecl apply_material_gl_state(int id,int key,int force_blend_a,int force_blend_b,int additive_blend)
+int apply_material_gl_state(int id,int key,int force_blend_a,int force_blend_b,int additive_blend)
 {
   
   if (g_sgl_material_used[id] == 0) {
@@ -173,7 +181,7 @@ set_texture_parameters:
 }
 
 /* 0x00401960 */
-int __cdecl sgl_get_material_diffuse(int id,int key,float *out_rgba)
+int sgl_get_material_diffuse(int id,int key,float *out_rgba)
 {
   int i;
 
@@ -187,7 +195,7 @@ int __cdecl sgl_get_material_diffuse(int id,int key,float *out_rgba)
 }
 
 /* 0x004019b0 */
-int __cdecl sgl_find_material_lowercase(char *name)
+int sgl_find_material_lowercase(char *name)
 {
   int id;
   

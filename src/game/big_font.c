@@ -3,8 +3,12 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_big_font_20px_buffer[4096];
+static char g_big_font_24px_buffer[4096];
+
 /* 0x00406910 */
-int __cdecl big_font_char_index(int ch)
+int big_font_char_index(int ch)
 {
   int i;
   
@@ -19,19 +23,19 @@ int __cdecl big_font_char_index(int ch)
 }
 
 /* 0x00406930 */
-int __cdecl big_font_glyph_row_px(int index)
+int big_font_glyph_row_px(int index)
 {
   return (int)g_big_font_glyph_row[index] << 6;
 }
 
 /* 0x00406940 */
-int __cdecl big_font_glyph_col_px(int index)
+int big_font_glyph_col_px(int index)
 {
   return (int)g_big_font_glyph_col[index] << 6;
 }
 
 /* 0x00406950 */
-void __cdecl big_font_draw_glyph(float x,float y,int ch)
+void big_font_draw_glyph(float x,float y,int ch)
 {
   float u0;
   float u1;
@@ -79,7 +83,7 @@ void __cdecl big_font_draw_glyph(float x,float y,int ch)
 }
 
 /* 0x00406aa0 */
-void __cdecl big_font_draw_glyph_centered(float x,float y,int ch)
+void big_font_draw_glyph_centered(float x,float y,int ch)
 {
   float u0;
   float u1;
@@ -127,7 +131,7 @@ void __cdecl big_font_draw_glyph_centered(float x,float y,int ch)
 }
 
 /* 0x00406c00 */
-int __cdecl big_font_printf_24px(float x,float y,char *fmt,...)
+int big_font_printf_24px(float x,float y,char *fmt,...)
 {
   int i;
   va_list args;
@@ -144,7 +148,7 @@ int __cdecl big_font_printf_24px(float x,float y,char *fmt,...)
 }
 
 /* 0x00406c60 */
-int __cdecl big_font_printf_20px(float x,float y,char *fmt,...)
+int big_font_printf_20px(float x,float y,char *fmt,...)
 {
   int i;
   va_list args;

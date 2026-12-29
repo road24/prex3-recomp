@@ -3,8 +3,23 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_BGA_083_DAT[12] = "BGA\\083.DAT";  /* 0x00440298 string */
+static char g_str_BGA_84_DAT[11] = "BGA\\84.DAT";  /* 0x004402a4 string */
+static char g_str_AUDIO_83_AUD[13] = "AUDIO\\83.AUD";  /* 0x004402b0 string */
+static char g_str_BGA_83_DAT[11] = "BGA\\83.DAT";  /* 0x004402c0 string */
+static char g_str_BGA_LT03_DAT[13] = "BGA\\LT03.DAT";  /* 0x004402cc string */
+static char g_str_BGA_LT01_DAT[13] = "BGA\\LT01.DAT";  /* 0x004402dc string */
+static Bga g_bga_result;
+static Bga g_bga_stage_transition;
+static byte g_stage_cleared;
+static uint g_result_frame;
+/* used by other files too: declared in piu32.h */
+int g_stage_number;  /* 0x00ed07e8 */
+int g_stage_scene_frame;  /* 0x00ed52a4 */
+
 /* 0x00412390 */
-void __cdecl stage_outro_to_result_frame(void)
+void stage_outro_to_result_frame(void)
 {
   int time;
   
@@ -19,7 +34,7 @@ void __cdecl stage_outro_to_result_frame(void)
 }
 
 /* 0x004123d0 */
-void __cdecl stage_outro_to_end_frame(void)
+void stage_outro_to_end_frame(void)
 {
   int time;
   
@@ -34,7 +49,7 @@ void __cdecl stage_outro_to_end_frame(void)
 }
 
 /* 0x00412410 */
-void __cdecl stage_break_screen_frame(void)
+void stage_break_screen_frame(void)
 {
   int time;
   
@@ -59,7 +74,7 @@ void __cdecl stage_break_screen_frame(void)
 }
 
 /* 0x004124b0 */
-void __cdecl game_end_screen_frame(void)
+void game_end_screen_frame(void)
 {
   int time;
   
@@ -90,7 +105,7 @@ void __cdecl game_end_screen_frame(void)
 }
 
 /* 0x00412570 */
-void __cdecl result_screen_init(void)
+void result_screen_init(void)
 {
   unload_vsl_scene();
   tm_free_textures_by_tag(2);
@@ -114,7 +129,7 @@ void __cdecl result_screen_init(void)
 }
 
 /* 0x00412630 */
-void __cdecl result_screen_frame(void)
+void result_screen_frame(void)
 {
   uint t;  /* frames since the grade appears (frame 0xd2) */
   
@@ -377,7 +392,7 @@ advance_result_frame:
 }
 
 /* 0x00413010 */
-void __cdecl draw_number_rolling_p1(int x,int y,int value,int digits,int frame)
+void draw_number_rolling_p1(int x,int y,int value,int digits,int frame)
 {
   int i;
   int d;
@@ -418,7 +433,7 @@ void __cdecl draw_number_rolling_p1(int x,int y,int value,int digits,int frame)
 }
 
 /* 0x00413100 */
-void __cdecl result_screen_end(void)
+void result_screen_end(void)
 {
   byte flags;
   int stage;
@@ -492,7 +507,7 @@ void __cdecl result_screen_end(void)
 }
 
 /* 0x004132f0 */
-void __cdecl next_stage_transition_frame(void)
+void next_stage_transition_frame(void)
 {
   int time;
   

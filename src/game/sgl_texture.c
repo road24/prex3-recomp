@@ -3,8 +3,39 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_error__sgl_Load_BMP___Can_t_find[39] = "error: sgl_Load_BMP - Can't find %s! \n";  /* 0x0043a0a0 string */
+static char g_str_error___sgl_RegistryFileName_____0043a148[47] = "error : sgl_RegistryFileName - %s ism empty! \n";  /* 0x0043a148 string */
+static char g_str_error___sgl_RegistryFileName___C_0043a178[48] = "error : sgl_RegistryFileName - Can't find %s. \n";  /* 0x0043a178 string */
+static char g_str_error___sgl_RegistryFileName_____0043a1a8[51] = "error : sgl_RegistryFileName - %s is empty file! \n";  /* 0x0043a1a8 string */
+static char g_str_error___sgl_RegistryFileName___C_0043a1dc[47] = "error : sgl_RegistryFileName - Can't find %s \n";  /* 0x0043a1dc string */
+static char g_str_error___sgl_MixImage___Maybe__s_a[69] = "error : sgl_MixImage - Maybe %s and %s 's image size is different! \n";  /* 0x0043a218 string */
+static char g_str_error___sgl_DeleteOneTexture___I[53] = "error : sgl_DeleteOneTexture - Invalid texture id! \n";  /* 0x0043a260 string */
+static char g_str_error___sgl_BindTexture___Invali[48] = "error : sgl_BindTexture - Invalid texture id! \n";  /* 0x0043a298 string */
+static char g_str_error___sgl_Load_Image_____s__is[53] = "error : sgl_Load_Image - '%s' is not yet loadable! \n";  /* 0x0043a2c8 string */
+static char g_str_error___sgl_GetBlankTextureSlot__[77] = "error : sgl_GetBlankTextureSlot - Can't register over max texture num - %d \n";  /* 0x0043a310 string */
+static char g_str_error__sgl_Load_PNG___file_read_e[40] = "error: sgl_Load_PNG - file read error \n";  /* 0x0043a360 string */
+static char g_str_error__sgl_Load_PNG___invalid_fi[46] = "error: sgl_Load_PNG - invalid file size %s! \n";  /* 0x0043a388 string */
+static char g_str_error__sgl_Load_PNG___invalid_co[47] = "error: sgl_Load_PNG - invalid color type %s! \n";  /* 0x0043a3b8 string */
+static char g_str_error__sgl_Load_PNG___png_create_0043a3e8[75] = "error: sgl_Load_PNG - png_create_info_struct - can't allocate memory %s! \n";  /* 0x0043a3e8 string */
+static char g_str_error__sgl_Load_PNG___png_create_0043a438[75] = "error: sgl_Load_PNG - png_create_read_struct - can't allocate memory %s! \n";  /* 0x0043a438 string */
+static char g_str_error__sgl_Load_PNG___can_t_find[44] = "error: sgl_Load_PNG - can't find file %s! \n";  /* 0x0043a48c string */
+static int g_sgl_internalformat_override;
+static int g_sgl_internalformat_override_enable;
+static char g_sgl_texture_alpha_names[500][32];
+static int g_sgl_texture_count;
+static int g_sgl_png_ex_file;
+static char g_sgl_texture_color_names[500][32];
+static int g_sgl_registry_alpha_count;
+static uint g_sgl_texture_gl_ids[500];
+static SglImage g_sgl_images[2];
+static int g_sgl_texture_refcount[500];
+/* used by other files too: declared in piu32.h */
+char g_sgl_registry_alpha_files[500][32];  /* 0x004d9370 */
+char g_sgl_registry_color_files[500][32];  /* 0x004e4ef8 */
+
 /* 0x00402120 */
-int __cdecl sgl_registry_file_name(char *color_file,char *alpha_file)
+int sgl_registry_file_name(char *color_file,char *alpha_file)
 {
   int i;
   int n;
@@ -113,7 +144,7 @@ int __cdecl sgl_registry_file_name(char *color_file,char *alpha_file)
 }
 
 /* 0x00402490 */
-int __cdecl sgl_clear_texture_tables(void)
+int sgl_clear_texture_tables(void)
 {
   g_sgl_texture_count = 0;
   memset(g_sgl_texture_refcount,0,2000);
@@ -122,7 +153,7 @@ int __cdecl sgl_clear_texture_tables(void)
 }
 
 /* 0x004024c0 */
-void __cdecl sgl_delete_all_textures(void)
+void sgl_delete_all_textures(void)
 {
   int i;
 
@@ -135,7 +166,7 @@ void __cdecl sgl_delete_all_textures(void)
 
 /* 0x004024f0 */
 /* 0x004024f0 */
-int __cdecl sgl_mix_image(char *color_file,char *alpha_file)
+int sgl_mix_image(char *color_file,char *alpha_file)
 {
   int slot;
 
@@ -180,7 +211,7 @@ int __cdecl sgl_mix_image(char *color_file,char *alpha_file)
 }
 
 /* 0x00402620 */
-int __cdecl sgl_delete_one_texture(int id)
+int sgl_delete_one_texture(int id)
 {
   int refcount;
 
@@ -200,7 +231,7 @@ int __cdecl sgl_delete_one_texture(int id)
 }
 
 /* 0x00402680 */
-int __cdecl sgl_bind_texture(int id)
+int sgl_bind_texture(int id)
 {
   
   if (g_sgl_texture_refcount[id] <= 0) {
@@ -215,7 +246,7 @@ int __cdecl sgl_bind_texture(int id)
 
 /* 0x004026e0 */
 /* 0x004026e0 */
-int __cdecl sgl_find_texture(char *color_file,char *alpha_file)
+int sgl_find_texture(char *color_file,char *alpha_file)
 {
   int i;
   int seen;
@@ -239,7 +270,7 @@ int __cdecl sgl_find_texture(char *color_file,char *alpha_file)
 
 /* 0x004027b0 */
 /* 0x004027b0 */
-int __cdecl sgl_load_image(int is_alpha,char *path)
+int sgl_load_image(int is_alpha,char *path)
 {
   char *ext;
   char *name;
@@ -263,7 +294,7 @@ int __cdecl sgl_load_image(int is_alpha,char *path)
 
 /* 0x00402880 */
 /* 0x00402880 */
-int __cdecl sgl_merge_alpha_image(void)
+int sgl_merge_alpha_image(void)
 {
   int i;
   int n;
@@ -290,7 +321,7 @@ int __cdecl sgl_merge_alpha_image(void)
 }
 
 /* 0x00402900 */
-int __cdecl sgl_get_blank_texture_slot(void)
+int sgl_get_blank_texture_slot(void)
 {
   int slot;
   
@@ -307,7 +338,7 @@ int __cdecl sgl_get_blank_texture_slot(void)
 
 /* 0x00402930 */
 /* 0x00402930 */
-uint __cdecl sgl_create_gl_texture(void)
+uint sgl_create_gl_texture(void)
 {
   int internalformat;
   uint gl_texture;
@@ -328,7 +359,7 @@ uint __cdecl sgl_create_gl_texture(void)
 
 /* 0x004029e0 */
 /* 0x004029e0 */
-int __cdecl sgl_load_bmp(int is_alpha,char *path)
+int sgl_load_bmp(int is_alpha,char *path)
 {
   SglImage *img;
   int handle;
@@ -399,7 +430,7 @@ int __cdecl sgl_load_bmp(int is_alpha,char *path)
 }
 
 /* 0x00402c20 */
-void __cdecl sgl_png_read_callback(png_structp png_ptr,png_bytep data,png_size_t length)
+void sgl_png_read_callback(png_structp png_ptr,png_bytep data,png_size_t length)
 {
   DWORD bytes_read;
   
@@ -413,7 +444,7 @@ void __cdecl sgl_png_read_callback(png_structp png_ptr,png_bytep data,png_size_t
 }
 
 /* 0x00402c60 */
-int __cdecl sgl_load_png(int is_alpha,char *path)
+int sgl_load_png(int is_alpha,char *path)
 {
   byte *rows[256];   /* libpng row pointers */
   int bit_depth;

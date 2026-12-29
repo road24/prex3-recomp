@@ -6,9 +6,18 @@
 #include "debug_hooks.h"
 #include "autotest.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static int g_credit_display_frame_counter;
+static uint g_last_frame_tick240;
+/* used by other files too: declared in piu32.h */
+uint g_frame_count;  /* 0x0093cc80 */
+int g_coin_units;  /* 0x00db0164 */
+uint g_key_scancode;  /* 0x00ed07d0 */
+uint g_game_input_stat;  /* 0x00ed07d4 */
+
 /* 0x00404b70 */
 #ifdef PIU_ORIGINAL
-void __cdecl idle_frame_update(void)
+void idle_frame_update(void)
 
 {
   byte console_open;
@@ -205,7 +214,7 @@ void __cdecl idle_frame_update(void)
   return;
 }
 #else
-void __cdecl idle_frame_update(void)
+void idle_frame_update(void)
 {
   byte console_open;
   DWORD now_ms;
@@ -408,7 +417,7 @@ void __cdecl idle_frame_update(void)
 #endif
 
 /* 0x00404f20 */
-void __cdecl draw_credit_display(void)
+void draw_credit_display(void)
 {
   int uptime_ticks;
 
@@ -561,7 +570,7 @@ void __cdecl draw_credit_display(void)
 }
 
 /* 0x00405260 */
-void __cdecl draw_small_number(int x,int y,int value)
+void draw_small_number(int x,int y,int value)
 {
   tm_bind_texture(g_font_texture);
   do {
@@ -573,7 +582,7 @@ void __cdecl draw_small_number(int x,int y,int value)
 }
 
 /* 0x004052a0 */
-void __cdecl draw_small_digit(int x,int y,int digit)
+void draw_small_digit(int x,int y,int digit)
 {
   float s;
   float t;
@@ -596,7 +605,7 @@ void __cdecl draw_small_digit(int x,int y,int digit)
 }
 
 /* 0x00405380 */
-void __cdecl insert_coin(int source)
+void insert_coin(int source)
 {
   int coins_per_credit;
 
@@ -648,7 +657,7 @@ void __cdecl insert_coin(int source)
 }
 
 /* 0x00405480 */
-int __cdecl get_credit_count(void)
+int get_credit_count(void)
 {
   if ((g_eeprom_image.coin1_coins_per_credit != 0) && (g_eeprom_image.event_mode != 1)) {
     return g_coin_units / (int)(uint)g_eeprom_image.coin1_coins_per_credit;
@@ -657,7 +666,7 @@ int __cdecl get_credit_count(void)
 }
 
 /* 0x004054b0 */
-int __cdecl get_coin_units_or_free(void)
+int get_coin_units_or_free(void)
 {
   if (g_eeprom_image.coin1_coins_per_credit == 0 || g_eeprom_image.event_mode == 1) {
     return 99;
@@ -666,7 +675,7 @@ int __cdecl get_coin_units_or_free(void)
 }
 
 /* 0x004054d0 */
-void __cdecl consume_credit(void)
+void consume_credit(void)
 {
   int credits;
   

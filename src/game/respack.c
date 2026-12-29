@@ -7,10 +7,20 @@
 #include "piu32.h"
 #ifdef PIU_ORIGINAL
 #undef res_descramble_directory
-byte __cdecl res_descramble_directory(byte *data,int size);
+byte res_descramble_directory(byte *data,int size);
 #endif
 #include "game_tables.h"
 #include "vfs.h"   /* rebuild: file access through the VFS */
+
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_ovr_fread_____Timeout_Error___[32] = "ovr_fread() : Timeout Error...\n";  /* 0x00442458 string */
+static char g_str_Res_load_Error____s__Check_sum_e[39] = "Res_load Error : %s (Check sum error)\n";  /* 0x00442478 string */
+static char g_str_Res_load_Error____s__Resource_fi[47] = "Res_load Error : %s (Resource file not found)\n";  /* 0x004424a0 string */
+static ResHandle g_res_handles[4];
+static ResPack g_res_pack;
+/* used by other files too: declared in piu32.h */
+int g_file_read_timeout_count;  /* 0x0093cc98 */
+_OVERLAPPED g_ovr_overlapped;  /* 0x012ff874 */
 
 /* Order: adler32_buffer is defined BEFORE piu_adler32 here; the EXE has piu_adler32 first (0x0041d560).
    Measured with VC6 SP5 PP /O2: when piu_adler32's body precedes adler32_buffer in the same file, res_load keeps
@@ -20,7 +30,7 @@ byte __cdecl res_descramble_directory(byte *data,int size);
    wants the original function order has to move piu_adler32 to its own module. */
 
 /* 0x0041d5c0 */
-uint __cdecl adler32_buffer(void *data,int size)
+uint adler32_buffer(void *data,int size)
 {
   uint adler;
   
@@ -29,7 +39,7 @@ uint __cdecl adler32_buffer(void *data,int size)
 }
 
 /* 0x0041d560 */
-uint __cdecl piu_adler32(uint adler,byte *data,int size)
+uint piu_adler32(uint adler,byte *data,int size)
 {
   uint low_sum;
   int i;
@@ -50,9 +60,9 @@ uint __cdecl piu_adler32(uint adler,byte *data,int size)
 
 /* 0x0041d5e0 */
 #ifdef PIU_ORIGINAL
-byte __cdecl res_descramble_directory(byte *data,int size)
+byte res_descramble_directory(byte *data,int size)
 #else
-void __cdecl res_descramble_directory(byte *data,int size)
+void res_descramble_directory(byte *data,int size)
 #endif
 {
   int i;
@@ -68,7 +78,7 @@ void __cdecl res_descramble_directory(byte *data,int size)
 }
 
 /* 0x0041d610 */
-byte __cdecl res_decrypt_entry(byte *data,int size,byte *key16)
+byte res_decrypt_entry(byte *data,int size,byte *key16)
 {
   byte key[16];
   int i;
@@ -82,7 +92,7 @@ byte __cdecl res_decrypt_entry(byte *data,int size,byte *key16)
 }
 
 /* 0x0041d670 */
-void __cdecl ovr_init(void)
+void ovr_init(void)
 {
   /* one 0xb020-byte clear in the original: sizeof(ResPack) with 4-byte pointers */
   memset(&g_res_pack,0,sizeof(g_res_pack));
@@ -103,7 +113,7 @@ void __cdecl ovr_init(void)
 }
 
 /* 0x0041d6c0 */
-void __cdecl res_unload(int pack)
+void res_unload(int pack)
 {
   if (g_res_pack.never_set_0 != 0) {
     memset(&g_res_pack,0,sizeof(g_res_pack));
@@ -122,7 +132,7 @@ void __cdecl res_unload(int pack)
    0x40000001 (FILE_FLAG_OVERLAPPED | READONLY) made .AUD reads past the end
    of the file never return under Wine (mk5-loader's AUD_DEADLOCK_FIX). */
 #ifdef PIU_ORIGINAL
-HANDLE __cdecl ovr_fopen(char *path)
+HANDLE ovr_fopen(char *path)
 {
   g_ovr_overlapped.Internal = 0;
   g_ovr_overlapped.InternalHigh = 0;
@@ -132,7 +142,7 @@ HANDLE __cdecl ovr_fopen(char *path)
 }
 
 /* 0x0041d720 */
-DWORD __cdecl ovr_fread(void *buf,DWORD size,HANDLE file)
+DWORD ovr_fread(void *buf,DWORD size,HANDLE file)
 {
   DWORD total;
   int timeouts;
@@ -167,13 +177,13 @@ DWORD __cdecl ovr_fread(void *buf,DWORD size,HANDLE file)
 }
 
 /* 0x0041d7e0 */
-void __cdecl ovr_fclose(HANDLE file)
+void ovr_fclose(HANDLE file)
 {
   CloseHandle(file);
   return;
 }
 #else
-HANDLE __cdecl ovr_fopen(char *path)
+HANDLE ovr_fopen(char *path)
 {
   VfsFile *file;
 
@@ -186,7 +196,7 @@ HANDLE __cdecl ovr_fopen(char *path)
 }
 
 /* 0x0041d720 */
-DWORD __cdecl ovr_fread(void *buf,DWORD size,HANDLE file)
+DWORD ovr_fread(void *buf,DWORD size,HANDLE file)
 {
   size_t got;
 
@@ -200,7 +210,7 @@ DWORD __cdecl ovr_fread(void *buf,DWORD size,HANDLE file)
 }
 
 /* 0x0041d7e0 */
-void __cdecl ovr_fclose(HANDLE file)
+void ovr_fclose(HANDLE file)
 {
   vfs_close((VfsFile *)file);
   return;
@@ -208,7 +218,7 @@ void __cdecl ovr_fclose(HANDLE file)
 #endif
 
 /* 0x0041d7f0 */
-int __cdecl res_load(char *path)
+int res_load(char *path)
 {
   HANDLE file;
   int i;
@@ -243,7 +253,7 @@ int __cdecl res_load(char *path)
 }
 
 /* 0x0041d950 */
-int __cdecl res_fopen(char *name,int pack)
+int res_fopen(char *name,int pack)
 {
   int entry_offset;
   int name_diff;
@@ -275,7 +285,7 @@ int __cdecl res_fopen(char *name,int pack)
 }
 
 /* 0x0041d9d0 */
-int __cdecl res_alloc_handle(void)
+int res_alloc_handle(void)
 {
   int i;
 
@@ -289,7 +299,7 @@ int __cdecl res_alloc_handle(void)
 }
 
 /* 0x0041da00 */
-void __cdecl res_fclose(int handle)
+void res_fclose(int handle)
 {
   if (g_res_handles[handle].file != NULL) {
     fclose(g_res_handles[handle].file);
@@ -299,7 +309,7 @@ void __cdecl res_fclose(int handle)
 }
 
 /* 0x0041da30 */
-void __cdecl res_free_handle(int handle)
+void res_free_handle(int handle)
 {
   memset(&g_res_handles[handle],0,sizeof(ResHandle));
   return;
@@ -310,7 +320,7 @@ void __cdecl res_free_handle(int handle)
    line ended at '\r' (stored as '\n'). Returns 0 at end of data; callers loop while the result is
    nonzero. */
 
-int __cdecl res_fgets(char *buf,int max,int handle)
+int res_fgets(char *buf,int max,int handle)
 {
   int pos;
   uchar *data;
@@ -338,7 +348,7 @@ int __cdecl res_fgets(char *buf,int max,int handle)
 }
 
 /* 0x0041db00 */
-int __cdecl res_fread(void *buf,int size,int count,int handle)
+int res_fread(void *buf,int size,int count,int handle)
 {
   int pos;
   uchar *data;

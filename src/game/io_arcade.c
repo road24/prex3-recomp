@@ -4,8 +4,22 @@
 #include "game_tables.h"
 #include "plat.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static uint g_game_input_up;
+static uint g_input_released;
+static OutPortWords g_ccfl_cmd;
+static uint g_input_held_prev;
+static uint g_input_pressed;
+static uint g_sensor_scan_phase;
+static ushort g_coin1_switch_prev;
+static ushort g_coin2_switch_prev;
+/* used by other files too: declared in piu32.h */
+PadSensorBits g_p1_sensor;  /* 0x00f3ee64 */
+uint g_input_held;  /* 0x00f3ee68 */
+PadSensorBits g_p2_sensor;  /* 0x00f3ee6c */
+
 /* 0x0041aab0 */
-void __cdecl scan_step_sensors(void)
+void scan_step_sensors(void)
 {
   /* The scan phase is a 2-bit field of each output port word (OutPortWord), and each sensor word keeps one nibble
      per sensor in its low 16 bits plus a 4-bit field for the fifth sensor (PadSensorBits): the original updates them
@@ -87,7 +101,7 @@ void __cdecl scan_step_sensors(void)
 }
 
 /* 0x0041b060 */
-void __cdecl light_all(int on)
+void light_all(int on)
 {
   if (on != 0) {
     g_ccfl_cmd.p1.all = g_ccfl_cmd.p1.all | 0x47c;
@@ -103,7 +117,7 @@ void __cdecl light_all(int on)
 }
 
 /* 0x0041b0c0 */
-void __cdecl light_neon(int on)
+void light_neon(int on)
 {
   if (on != 0) {
     g_ccfl_cmd.p1.all = g_ccfl_cmd.p1.all | 0x400;
@@ -116,7 +130,7 @@ void __cdecl light_neon(int on)
 }
 
 /* 0x0041b0f0 */
-void __cdecl light_halogen(int on,ushort mask)
+void light_halogen(int on,ushort mask)
 {
   if (on != 0) {
     g_ccfl_cmd.p2.all = g_ccfl_cmd.p2.all | mask;
@@ -129,7 +143,7 @@ void __cdecl light_halogen(int on,ushort mask)
 }
 
 /* 0x0041b130 */
-void __cdecl light_p1_ccfl(int on,ushort mask)
+void light_p1_ccfl(int on,ushort mask)
 {
   if (on != 0) {
     g_ccfl_cmd.p1.all = g_ccfl_cmd.p1.all | mask;
@@ -142,7 +156,7 @@ void __cdecl light_p1_ccfl(int on,ushort mask)
 }
 
 /* 0x0041b170 */
-void __cdecl light_p2_ccfl(int on,ushort mask)
+void light_p2_ccfl(int on,ushort mask)
 {
   if (on != 0) {
     g_ccfl_cmd.p2.all = g_ccfl_cmd.p2.all | mask;
@@ -155,7 +169,7 @@ void __cdecl light_p2_ccfl(int on,ushort mask)
 }
 
 /* 0x0041b1b0 */
-int __cdecl poll_coin1_switch(void)
+int poll_coin1_switch(void)
 {
   ushort port_value;
   ushort coin_switch;
@@ -181,7 +195,7 @@ int __cdecl poll_coin1_switch(void)
 }
 
 /* 0x0041b260 */
-int __cdecl poll_coin2_switch(void)
+int poll_coin2_switch(void)
 {
   ushort port_value;
   ushort coin_switch;
@@ -207,7 +221,7 @@ int __cdecl poll_coin2_switch(void)
 }
 
 /* 0x0041b310 */
-void __cdecl set_coin_counter2(int on)
+void set_coin_counter2(int on)
 {
   if (on != 0) {
     g_ccfl_cmd.p2.all = g_ccfl_cmd.p2.all | 0x800;
@@ -221,7 +235,7 @@ void __cdecl set_coin_counter2(int on)
 }
 
 /* 0x0041b340 */
-void __cdecl update_game_input(void)
+void update_game_input(void)
 {
   ushort p1_switches;
   ushort p2_switches;
@@ -425,7 +439,7 @@ void __cdecl update_game_input(void)
 
 /* 0x0041b920 */
 #ifdef PIU_ORIGINAL
-void __cdecl flash_lights_at_startup(void)
+void flash_lights_at_startup(void)
 
 {
   set_coin_counter2(0);
@@ -435,7 +449,7 @@ void __cdecl flash_lights_at_startup(void)
   return;
 }
 #else
-void __cdecl flash_lights_at_startup(void)
+void flash_lights_at_startup(void)
 {
   set_coin_counter2(0);
   light_all(1);
@@ -447,7 +461,7 @@ void __cdecl flash_lights_at_startup(void)
 
 /* 0x0041b950 */
 #ifdef PIU_ORIGINAL
-void __cdecl io_arcade_uninitialize(void)
+void io_arcade_uninitialize(void)
 
 {
   Sleep(100);
@@ -455,7 +469,7 @@ void __cdecl io_arcade_uninitialize(void)
   return;
 }
 #else
-void __cdecl io_arcade_uninitialize(void)
+void io_arcade_uninitialize(void)
 {
   plat_sleep_ms(100);   /* rebuild: the original: Sleep */
   light_all(0);

@@ -4,8 +4,20 @@
 #include "game_tables.h"
 #include "vfs.h"   /* rebuild: file access through the VFS */
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_STEP__s_STX[12] = "STEP\\%s.STX";  /* 0x0044116c string */
+static int g_stx_light_block_counts[50];
+static STXHeader g_stx_header;
+static byte g_stx_chart_first4[4];  /* load_stx_step_file 0x419207: fread(,1,4,) at the start of a chart section; never read */
+static int g_stx_block_counts[50];
+static int g_stx_packed_size;
+static uint g_stx_unpacked_size;  /* load_stx_step_file: set to 0x200000 and passed by address as uncompress's destLen (push 0xefca8c at 0x419287, 0x41948a) */
+/* used by other files too: declared in piu32.h */
+STXBlock g_stx_light_blocks[50][10];  /* 0x00edb490 */
+STXBlock g_stx_blocks[50][10];  /* 0x00eec020 */
+
 /* 0x00419050 */
-int __cdecl read_stx_header(char *path,void *header)
+int read_stx_header(char *path,void *header)
 {
   void *stream;
   int file_pos;
@@ -21,7 +33,7 @@ int __cdecl read_stx_header(char *path,void *header)
 }
 
 /* 0x004190a0 */
-int __cdecl load_step_by_name(char *name,int chart)
+int load_step_by_name(char *name,int chart)
 {
   int loaded;
   char path [64];
@@ -32,7 +44,7 @@ int __cdecl load_step_by_name(char *name,int chart)
 }
 
 /* 0x004190d0 */
-int __cdecl load_stx_step_file(char *path,int chart)
+int load_stx_step_file(char *path,int chart)
 {
 #ifndef PIU_ORIGINAL
   uLongf unpacked_len;   /* rebuild: see the uncompress calls */
@@ -199,7 +211,7 @@ int __cdecl load_stx_step_file(char *path,int chart)
 }
 
 /* 0x00419600 */
-void __cdecl free_step_data(void)
+void free_step_data(void)
 {
   int i;
   int j;

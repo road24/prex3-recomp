@@ -4,8 +4,16 @@
 #include "game_tables.h"
 #include "vfs.h"   /* rebuild: file access through the VFS */
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_delims_space_lf_cr_tab[5] = " \n\r\t";  /* 0x00440334 char[5] */
+static char *g_stage_cfg_token;  /* strtok result, stored only: stage_cfg_parse_slot 0x41334d, stage_cfg_parse_song, load_stage_cfg 0x4134e4 */
+static char g_stage_cfg_line[256];  /* load_stage_cfg: the line buffer (fgets of 0xfa bytes, then strtok); no other reference */
+static int g_song_mode_list_count;
+/* used by other files too: declared in piu32.h */
+int g_stage_slot_count;  /* 0x00edabb4 */
+
 /* 0x00413340 */
-void __cdecl stage_cfg_parse_slot(void)
+void stage_cfg_parse_slot(void)
 {
   int difficulty_icons;
   int slot;
@@ -30,7 +38,7 @@ void __cdecl stage_cfg_parse_slot(void)
 }
 
 /* 0x004133c0 */
-void __cdecl stage_cfg_parse_song(void)
+void stage_cfg_parse_song(void)
 {
   g_stage_cfg_token = strtok(NULL,g_stage_cfg_delimiters);
   g_song_table[g_song_count].number = atoi(g_stage_cfg_token);
@@ -46,7 +54,7 @@ void __cdecl stage_cfg_parse_song(void)
 }
 
 /* 0x00413460 */
-void __cdecl stage_cfg_parse_mode(void)
+void stage_cfg_parse_mode(void)
 {
   int list_count;
   
@@ -59,7 +67,7 @@ void __cdecl stage_cfg_parse_mode(void)
 }
 
 /* 0x00413480 */
-int __cdecl load_stage_cfg(char *path)
+int load_stage_cfg(char *path)
 {
   void *stream;
   char *line;
@@ -102,7 +110,7 @@ int __cdecl load_stage_cfg(char *path)
 }
 
 /* 0x00413580 */
-int __cdecl channel6_list_for_stage(void)
+int channel6_list_for_stage(void)
 {
   switch(g_stage_number) {
   case 2:

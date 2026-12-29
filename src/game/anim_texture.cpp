@@ -3,6 +3,10 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+/* used by other files too: declared in piu32.h */
+int g_sgl_registry_color_count;  /* 0x004d9364 */
+
 #ifdef PIU_ORIGINAL
 /* the original allocates these arrays with operator new and releases them with operator delete (calls to 0x00429d4d
    and 0x00429d5b, not to malloc/free) */
@@ -11,7 +15,7 @@
 #endif
 
 /* 0x00401050 */
-void __cdecl static_init_anim_textures_500(void)
+void static_init_anim_textures_500(void)
 {
   AnimTexture *anim_texture;
   int remaining;
@@ -27,7 +31,7 @@ void __cdecl static_init_anim_textures_500(void)
 }
 
 /* 0x00402020 */
-int __cdecl anim_texture_load(AnimTexture *anim,char *color_files,char *alpha_files)
+int anim_texture_load(AnimTexture *anim,char *color_files,char *alpha_files)
 {
   int i;
 
@@ -45,7 +49,7 @@ int __cdecl anim_texture_load(AnimTexture *anim,char *color_files,char *alpha_fi
 }
 
 /* 0x004020c0 */
-int __cdecl anim_texture_free(AnimTexture *anim)
+int anim_texture_free(AnimTexture *anim)
 {
   int i;
   
@@ -61,7 +65,7 @@ int __cdecl anim_texture_free(AnimTexture *anim)
 }
 
 /* 0x00402100 */
-int __cdecl anim_texture_bind_frame(AnimTexture *anim,int frame)
+int anim_texture_bind_frame(AnimTexture *anim,int frame)
 {
   int bound;
   

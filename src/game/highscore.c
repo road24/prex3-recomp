@@ -3,8 +3,17 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_BGA_084_DAT[12] = "BGA\\084.DAT";  /* 0x0043fe74 string */
+static char g_str__08d[5] = "%08d";  /* 0x0043fe80 char[5] */
+static char g_str__2d[5] = " %2d";  /* 0x0043fe88 char[5] */
+static uint *g_highscore_view_scores;
+static char *g_highscore_view_names[20];
+/* used by other files too: declared in piu32.h */
+int g_ranking_frame;  /* 0x00ed30dc */
+
 /* 0x00405650 */
-void __cdecl insert_highscore(uint score,char *name)
+void insert_highscore(uint score,char *name)
 {
   int i;
   int rank;
@@ -42,7 +51,7 @@ void __cdecl insert_highscore(uint score,char *name)
 }
 
 /* 0x00405700 */
-void __cdecl set_highscore_entry(int rank,uint score,char *name)
+void set_highscore_entry(int rank,uint score,char *name)
 {
   int i;
   char *name_ptrs [20];
@@ -57,7 +66,7 @@ void __cdecl set_highscore_entry(int rank,uint score,char *name)
 }
 
 /* 0x00408580 */
-void __cdecl highscore_screen_init(void)
+void highscore_screen_init(void)
 {
   int coin_units;
   int off;
@@ -90,7 +99,7 @@ void __cdecl highscore_screen_init(void)
 }
 
 /* 0x00408660 */
-void __cdecl highscore_screen_fadein_frame(void)
+void highscore_screen_fadein_frame(void)
 {
   int i;
   float y;
@@ -128,7 +137,7 @@ void __cdecl highscore_screen_fadein_frame(void)
 }
 
 /* 0x004087e0 */
-void __cdecl highscore_screen_scroll_frame(void)
+void highscore_screen_scroll_frame(void)
 {
   int i;
   int start;
@@ -215,7 +224,7 @@ void __cdecl highscore_screen_scroll_frame(void)
 }
 
 /* 0x00408b90 */
-void __cdecl highscore_screen_end(void)
+void highscore_screen_end(void)
 {
   music_stop();
   tm_free_textures_by_tag(2);

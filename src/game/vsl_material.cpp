@@ -3,8 +3,13 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static int g_vsl_material_used[500];
+/* used by other files too: declared in piu32.h */
+VslMaterialSlot g_vsl_material_slots[500];  /* 0x004c89a0 */
+
 /* 0x00401070 */
-int __cdecl init_vsl_and_sgl_tables(void)
+int init_vsl_and_sgl_tables(void)
 {
   int remaining;
   int *used_flag;
@@ -21,11 +26,11 @@ int __cdecl init_vsl_and_sgl_tables(void)
 }
 
 #ifdef PIU_ORIGINAL
-int __cdecl thunk_sgl_clear_material_table(void);
+int thunk_sgl_clear_material_table(void);
 #endif
 
 /* 0x004010a0 */
-int __cdecl sgl_free_materials_and_textures(void)
+int sgl_free_materials_and_textures(void)
 {
 #ifdef PIU_ORIGINAL
   thunk_sgl_clear_material_table();   /* the original calls the jmp thunk at 0x00401500 */
@@ -37,7 +42,7 @@ int __cdecl sgl_free_materials_and_textures(void)
 }
 
 /* 0x004010b0 */
-int __cdecl vsl_get_blank_material_slot(void)
+int vsl_get_blank_material_slot(void)
 {
   int i;
   
@@ -52,7 +57,7 @@ int __cdecl vsl_get_blank_material_slot(void)
 }
 
 /* 0x004010d0 */
-int __cdecl vsl_load_material(int file)
+int vsl_load_material(int file)
 {
   int i;
   int slot_index;
@@ -125,7 +130,7 @@ int __cdecl vsl_load_material(int file)
 }
 
 /* 0x00401330 */
-int __cdecl vsl_find_material(char *name)
+int vsl_find_material(char *name)
 {
   int sgl_index;
   int i;
@@ -141,7 +146,7 @@ int __cdecl vsl_find_material(char *name)
 }
 
 /* 0x00401370 */
-int __cdecl vsl_apply_material(int id,int frame,uint flags,int force_blend_b,int additive_blend)
+int vsl_apply_material(int id,int frame,uint flags,int force_blend_b,int additive_blend)
 {
   int key_frame;
   int anim_frame;
@@ -169,7 +174,7 @@ int __cdecl vsl_apply_material(int id,int frame,uint flags,int force_blend_b,int
 }
 
 /* 0x00401410 */
-int __cdecl vsl_get_material_color(int id,int frame,float *out_rgba)
+int vsl_get_material_color(int id,int frame,float *out_rgba)
 {
   int ok;
   
@@ -183,7 +188,7 @@ int __cdecl vsl_get_material_color(int id,int frame,float *out_rgba)
 }
 
 /* 0x00401450 */
-int __cdecl vsl_free_material(int id)
+int vsl_free_material(int id)
 {
   if (g_vsl_material_used[id] == 0) {
     return 0;

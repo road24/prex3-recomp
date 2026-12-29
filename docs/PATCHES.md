@@ -5,6 +5,9 @@ PC-hack, that lets the game run on a PC with unencrypted data: the lock chip sel
 settings default to free play. The source in `src/game/` is the arcade build. This page lists every place where the
 two differ and says how each is handled.
 
+The builds described here use the link step, which works on the source tagged `v1.0-exact`. Check that tag out before
+running them ([VERIFICATION.md](VERIFICATION.md)).
+
 ## The 8 patch sites (20 bytes)
 
 All eight are in `.text`. `tools/link/apply_pchack.py` writes them into the rebuilt executable. It checks each site

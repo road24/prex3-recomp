@@ -3,9 +3,37 @@
 This document sets out how the source in this repository was checked against the game's executable, what those checks
 establish, and where they stop. It is the technical companion to the short account in the [README](../README.md).
 
+## Which source this is about
+
+| # | State of the source | What holds for it |
+| --- | --- | --- |
+| 1 | Tag `v1.0-exact` | Everything in this document: the rebuilt executable is the original, byte for byte, once the three items below are copied in or applied |
+| 2 | The current source | Every function still compiles to the original's instructions (473 identical, 0 different), and the port passes the 17 scenarios. It does not link into the original file, so no whole-file or data comparison holds for it |
+
+To rebuild the 1:1 executable, check out the tag: `git checkout v1.0-exact`. Your `bin/PIU32.EXE` is not part of the
+repository, so it stays where it is.
+
+### Why the 1:1 result is still valid
+
+1. It is a statement about the tagged source, which does not change. Anyone can check it out and repeat it.
+2. The changes made after the tag reorganise the source and are not meant to change what the game does:
+
+| # | Change after the tag | How it was checked |
+| --- | --- | --- |
+| 1 | Variables moved out of the central files into the source files that own them, and the struct that held the zero-initialised ones removed | Function comparison and scenarios |
+| 2 | The redundant `__cdecl` keyword removed | The port's 66 object files have identical machine code before and after |
+| 3 | The work buffer declared with the size the game reads into it (`0x3c001e` bytes) | Function comparison and scenarios. The scenarios had caught the shorter buffer |
+
+3. The function comparison was run on the current source after all three changes. It ignores address fields (section 2),
+   so it shows that the instructions are the original's. It does not show that each instruction refers to the right
+   variable. The whole-file comparison showed that for the tag; for the current source the scenarios are the only check
+   of it.
+
+The rest of this document describes the tagged source, except where it says otherwise.
+
 ## What is established
 
-Compiled and linked with the compilers and linker that built the game, the source in this repository produces a file
+At the tag, compiled and linked with the compilers and linker that built the game, the source produces a file
 that differs from the original `PIU32.EXE` in 135 bytes, all accounted for: 116 in the Rich header, 4 in the link time
 stamp and 15 at the sites of the PC-hack patch. With those three items copied in or applied, the two files are
 identical (md5 `d3a7a2c4373152caa6d496fe12d38cde`).
@@ -252,7 +280,8 @@ the builds that are not byte-identical:
 
 [TEST-HARNESS.md](TEST-HARNESS.md) describes the scripts and both harnesses.
 
-Results, all from the final source tree and all run on one machine (Windows 11 host, WSL2, no Wine):
+Results, all run on one machine (Windows 11 host, WSL2, no Wine). Rows 1 and 3 are from the tagged source. Row 2 was
+run on the tagged source and again on the current one:
 
 | # | Binary | Scripts | Result |
 | --- | --- | --- | --- |
@@ -285,7 +314,7 @@ libraries, or Ryujinx, which the machine used did not have.
 
 ## Reproducing
 
-You need the original in `bin/PIU32.EXE` ([BRING-YOUR-OWN.md](BRING-YOUR-OWN.md)) and the two compilers
+Start from the tag (`git checkout v1.0-exact`). You need the original in `bin/PIU32.EXE` ([BRING-YOUR-OWN.md](BRING-YOUR-OWN.md)) and the two compilers
 ([TOOLCHAIN.md](TOOLCHAIN.md)).
 
 ```sh
@@ -300,6 +329,10 @@ differences of section 3 yourself:
 ```sh
 python3 -I tools/link/exe_compare.py bin/PIU32.EXE $LINK_WORK/PIU32_REBUILT.EXE
 ```
+
+On the current source `tools/verify.sh` stops at the link step, which expects the variables where the tag has them. The
+function comparison of section 2 still runs on its own with `tools/match/build.sh`; its `SUMMARY` line should read as
+shown there.
 
 The behaviour tests of section 6 need the game data as well; the commands are in [TEST-HARNESS.md](TEST-HARNESS.md).
 

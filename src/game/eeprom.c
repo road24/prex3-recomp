@@ -5,11 +5,11 @@
 
 /* 0x0041c040 */
 #ifdef PIU_ORIGINAL
-void __cdecl eeprom_wait_ready(void);
-void __cdecl eeprom_empty_0041c0c0(void);
+void eeprom_wait_ready(void);
+void eeprom_empty_0041c0c0(void);
 #endif
 
-void __cdecl eeprom_write_word(ushort value,int address)
+void eeprom_write_word(ushort value,int address)
 {
 #ifndef PIU_ORIGINAL
   ushort port_2ac_value;
@@ -28,7 +28,7 @@ void __cdecl eeprom_write_word(ushort value,int address)
 }
 
 /* 0x0041c070: not in the Ghidra export (merged into eeprom_write_word, which ends in `jmp 0x41c070`). */
-void __cdecl eeprom_wait_ready(void)
+void eeprom_wait_ready(void)
 {
   ushort port_2ac_value;
 
@@ -43,7 +43,7 @@ void __cdecl eeprom_wait_ready(void)
 }
 
 /* 0x0041c090 */
-void __cdecl eeprom_select(void)
+void eeprom_select(void)
 {
   g_port_2ae_eeprom_shadow = g_port_2ae_eeprom_shadow | 1;
   port_out_word(0x2ae,g_port_2ae_eeprom_shadow);
@@ -55,13 +55,13 @@ void __cdecl eeprom_select(void)
 
 #ifdef PIU_ORIGINAL
 /* 0x0041c0c0: a lone `ret`, not in the Ghidra export. Only eeprom_select reaches it. */
-void __cdecl eeprom_empty_0041c0c0(void)
+void eeprom_empty_0041c0c0(void)
 {
 }
 #endif
 
 /* 0x0041c0d0 */
-void __cdecl eeprom_deselect(void)
+void eeprom_deselect(void)
 {
   g_port_2ae_eeprom_shadow = g_port_2ae_eeprom_shadow & 0xfffe;
   port_out_word(0x2ae,g_port_2ae_eeprom_shadow);
@@ -69,7 +69,7 @@ void __cdecl eeprom_deselect(void)
 }
 
 /* 0x0041c0f0 */
-void __cdecl eeprom_send_opcode(byte opcode)
+void eeprom_send_opcode(byte opcode)
 {
   byte data;
   int bits;
@@ -96,7 +96,7 @@ void __cdecl eeprom_send_opcode(byte opcode)
 }
 
 /* 0x0041c140 */
-void __cdecl eeprom_clock_high(void)
+void eeprom_clock_high(void)
 {
   g_port_2ae_eeprom_shadow = g_port_2ae_eeprom_shadow | 2;
   port_out_word(0x2ae,g_port_2ae_eeprom_shadow);
@@ -104,7 +104,7 @@ void __cdecl eeprom_clock_high(void)
 }
 
 /* 0x0041c160 */
-void __cdecl eeprom_clock_low(void)
+void eeprom_clock_low(void)
 {
   g_port_2ae_eeprom_shadow = g_port_2ae_eeprom_shadow & 0xfffd;
   port_out_word(0x2ae,g_port_2ae_eeprom_shadow);
@@ -112,7 +112,7 @@ void __cdecl eeprom_clock_low(void)
 }
 
 /* 0x0041c180 */
-void __cdecl eeprom_data_in_high(void)
+void eeprom_data_in_high(void)
 {
   g_port_2ae_eeprom_shadow = g_port_2ae_eeprom_shadow | 4;
   port_out_word(0x2ae,g_port_2ae_eeprom_shadow);
@@ -120,7 +120,7 @@ void __cdecl eeprom_data_in_high(void)
 }
 
 /* 0x0041c1a0 */
-void __cdecl eeprom_data_in_low(void)
+void eeprom_data_in_low(void)
 {
   g_port_2ae_eeprom_shadow = g_port_2ae_eeprom_shadow & 0xfffb;
   port_out_word(0x2ae,g_port_2ae_eeprom_shadow);
@@ -128,7 +128,7 @@ void __cdecl eeprom_data_in_low(void)
 }
 
 /* 0x0041c1c0 */
-void __cdecl eeprom_lines_low(void)
+void eeprom_lines_low(void)
 {
   g_port_2ae_eeprom_shadow = g_port_2ae_eeprom_shadow & 0xfff8;
   port_out_word(0x2ae,g_port_2ae_eeprom_shadow);
@@ -136,7 +136,7 @@ void __cdecl eeprom_lines_low(void)
 }
 
 /* 0x0041c1e0 */
-void __cdecl eeprom_send_address(int address)
+void eeprom_send_address(int address)
 {
   uint bits_out;
   int bits;
@@ -159,7 +159,7 @@ void __cdecl eeprom_send_address(int address)
 }
 
 /* 0x0041c220 */
-void __cdecl eeprom_shift_out_word(uint value)
+void eeprom_shift_out_word(uint value)
 {
   int bits;
 
@@ -180,7 +180,7 @@ void __cdecl eeprom_shift_out_word(uint value)
 }
 
 /* 0x0041c260 */
-void __cdecl eeprom_end_command(void)
+void eeprom_end_command(void)
 {
   eeprom_deselect();
   eeprom_clock_high();
@@ -191,7 +191,7 @@ void __cdecl eeprom_end_command(void)
 }
 
 /* 0x0041c280 */
-ushort __cdecl eeprom_read_word(int address)
+ushort eeprom_read_word(int address)
 {
   ushort value;
   
@@ -203,7 +203,7 @@ ushort __cdecl eeprom_read_word(int address)
 }
 
 /* 0x0041c2b0 */
-ushort __cdecl eeprom_shift_in_word(void)
+ushort eeprom_shift_in_word(void)
 {
   ushort port_2ac_value;
   ushort value;
@@ -231,7 +231,7 @@ ushort __cdecl eeprom_shift_in_word(void)
 }
 
 /* 0x0041c310 */
-void __cdecl eeprom_end_read(void)
+void eeprom_end_read(void)
 {
   eeprom_deselect();
   eeprom_clock_high();
@@ -242,7 +242,7 @@ void __cdecl eeprom_end_read(void)
 }
 
 /* 0x0041c330 */
-int __cdecl eeprom_write_block(ushort *data,int size_bytes)
+int eeprom_write_block(ushort *data,int size_bytes)
 {
   int address;
   
@@ -259,7 +259,7 @@ int __cdecl eeprom_write_block(ushort *data,int size_bytes)
 }
 
 /* 0x0041c370 */
-void __cdecl eeprom_write_enable(void)
+void eeprom_write_enable(void)
 {
   eeprom_send_opcode(4);
   eeprom_send_address(0x300);
@@ -269,7 +269,7 @@ void __cdecl eeprom_write_enable(void)
 }
 
 /* 0x0041c390 */
-void __cdecl eeprom_write_disable(void)
+void eeprom_write_disable(void)
 {
   eeprom_send_opcode(4);
   eeprom_send_address(0);
@@ -279,7 +279,7 @@ void __cdecl eeprom_write_disable(void)
 }
 
 /* 0x0041c3b0 */
-int __cdecl eeprom_read_block(ushort *data,int size_bytes)
+int eeprom_read_block(ushort *data,int size_bytes)
 {
   ushort value;
   int address;

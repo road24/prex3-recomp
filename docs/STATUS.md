@@ -5,6 +5,9 @@ before a release. For how the results were obtained, see [VERIFICATION.md](VERIF
 
 ## Done
 
+Items 1 to 3 and 5 were reached on the source tagged `v1.0-exact`. On the current source item 1 still holds, item 2 does
+not, and item 5 cannot be built because it needs the link step ([VERIFICATION.md](VERIFICATION.md)).
+
 1. Every game function that has an address in the original (473 of them) compiles, with the original compiler, to the
    original's bytes. This is a masked, per-function comparison and serves as a diagnostic.
 2. The objects link, with the original linker, to the original file apart from the time stamp, the Rich header and

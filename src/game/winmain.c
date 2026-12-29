@@ -6,6 +6,30 @@
 #include "plat.h"
 #include "vfs.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_PUMP_IT_UP_v_s__s____s___Windows[43] = "PUMP IT UP v%s  %s / %s / Windows %d.%d.%d";  /* 0x00442538 string */
+static char g_str_0_1[4] = "0.1";  /* 0x00442564 char[4] */
+static char g_str_Aug_14_2003[12] = "Aug 14 2003";  /* 0x00442568 string */
+static char g_str_08_34_18[9] = "08:34:18";  /* 0x00442574 string */
+static char g_str_Illegal_use_or_copy_of_this_game[89] = "Illegal use or copy of this game is prohibited.\nDO NOT MAKE ILLEGAL COPY OF THIS DISC!!!";  /* 0x00442580 string */
+static char g_str_PUMP_IT_UP[11] = "PUMP IT UP";  /* 0x004425dc string */
+static char g_str_CurrentDirectory____s[23] = "CurrentDirectory : %s\n";  /* 0x004425e8 string */
+static uint g_mm_timer_last_tick240;
+static char lpPathName_013146a8[260];
+static uint g_mm_timer_id;
+static byte g_kb_p1_step_held[10];
+static byte g_kb_p2_step_held[10];
+static int g_window_active;
+static uint g_mm_timer_ms_count;
+/* used by other files too: declared in piu32.h */
+uint g_key_char;  /* 0x0093cc9c */
+byte g_work_buffer[PIU_WORK_BUFFER_SIZE];  /* 0x00f3f7c0 */
+HINSTANCE g_main_hinstance;  /* 0x01314590 */
+char g_window_title[260];  /* 0x01314598 */
+HWND g_main_hwnd;  /* 0x0131469c */
+int g_kb_p1_step_pressed[10];  /* 0x013147ac */
+int g_kb_p2_step_pressed[10];  /* 0x013147d4 */
+
 #ifdef PIU_ORIGINAL
 /* the original code, for the matching build (tools/match/build.sh): see ioport.c */
 /* 0x0041de60 */
@@ -431,7 +455,7 @@ int __stdcall WinMain(HINSTANCE instance,HINSTANCE prev_instance,char *cmd_line,
     init_subsystems();
     CoInitialize((LPVOID)0x0);
     /* the original calls it with four arguments (hwnd, 44100 Hz, 16 bits, 2 channels) although the function reads only the first */
-    if (((int (__cdecl *)(HWND,int,int,int))init_direct_sound)(g_main_hwnd,0xac44,0x10,2) == 0) {
+    if (((int (*)(HWND,int,int,int))init_direct_sound)(g_main_hwnd,0xac44,0x10,2) == 0) {
       return 1;
     }
     create_media_player();

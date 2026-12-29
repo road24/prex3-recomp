@@ -3,8 +3,14 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_bga_00_dat[11] = "bga\\00.dat";  /* 0x0043ace4 string */
+static char g_font_printf_buffer[4096];
+/* used by other files too: declared in piu32.h */
+int g_font_texture;  /* 0x00ed2090 */
+
 /* 0x00406170 */
-void __cdecl load_bga00_and_font(void)
+void load_bga00_and_font(void)
 {
   tm_set_load_tag(1);
   g_current_res_pack = res_load(g_str_bga_00_dat);
@@ -14,7 +20,7 @@ void __cdecl load_bga00_and_font(void)
 }
 
 /* 0x004061b0 */
-void __cdecl font_tga_draw_glyph(int x,int y,int ch)
+void font_tga_draw_glyph(int x,int y,int ch)
 {
   float s;
   float t;
@@ -39,7 +45,7 @@ void __cdecl font_tga_draw_glyph(int x,int y,int ch)
 }
 
 /* 0x004062b0 */
-int __cdecl font_printf_8px(int x,int y,char *fmt,...)
+int font_printf_8px(int x,int y,char *fmt,...)
 {
   char ch;
   int length;
@@ -61,7 +67,7 @@ int __cdecl font_printf_8px(int x,int y,char *fmt,...)
 }
 
 /* 0x00406310 */
-void __cdecl draw_line(float x1,float y1,float x2,float y2)
+void draw_line(float x1,float y1,float x2,float y2)
 {
   glPushMatrix();
   glDisable(0xde1);
@@ -77,7 +83,7 @@ void __cdecl draw_line(float x1,float y1,float x2,float y2)
 }
 
 /* 0x00406360 */
-void __cdecl draw_solid_rect(float x1,float y1,float x2,float y2)
+void draw_solid_rect(float x1,float y1,float x2,float y2)
 {
   glPushMatrix();
   glDisable(0xde1);
@@ -95,7 +101,7 @@ void __cdecl draw_solid_rect(float x1,float y1,float x2,float y2)
 }
 
 /* 0x004063c0 */
-void __cdecl draw_screen_test_grid(void)
+void draw_screen_test_grid(void)
 {
   int i;
 
@@ -118,7 +124,7 @@ void __cdecl draw_screen_test_grid(void)
 }
 
 /* 0x004064f0 */
-int __cdecl gl_has_extension(char *name)
+int gl_has_extension(char *name)
 {
   char *ext;
   byte *s;

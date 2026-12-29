@@ -4,12 +4,96 @@
 #include "game_tables.h"
 #include "vfs.h"   /* rebuild: file access through the VFS */
 #include "lockchip_emu.h"
+
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_colon_space[3] = ": ";  /* 0x0043a5b4 char[3] */
+static char g_str_BT_MC02_SPR[12] = "BT_MC02.SPR";  /* 0x0043a658 string */
+static char g_str_BT_MC01_SPR[12] = "BT_MC01.SPR";  /* 0x0043a664 string */
+static char g_str_HD05_SPR[9] = "HD05.SPR";  /* 0x0043a670 string */
+static char g_str_HD03_SPR[9] = "HD03.SPR";  /* 0x0043a67c string */
+static char g_str_HD02_SPR[9] = "HD02.SPR";  /* 0x0043a688 string */
+static char g_str_HD01_SPR[9] = "HD01.SPR";  /* 0x0043a694 string */
+static char g_str_m05_spr[8] = "m05.spr";  /* 0x0043a6a0 string */
+static char g_str_m04_spr[8] = "m04.spr";  /* 0x0043a6a8 string */
+static char g_str_m03_spr[8] = "m03.spr";  /* 0x0043a6b0 string */
+static char g_str_m02_spr[8] = "m02.spr";  /* 0x0043a6b8 string */
+static char g_str_m01_spr[8] = "m01.spr";  /* 0x0043a6c0 string */
+static char g_str_w05_spr[8] = "w05.spr";  /* 0x0043a6c8 string */
+static char g_str_05_spr[7] = "05.spr";  /* 0x0043a6d0 string */
+static char g_str_w04_spr[8] = "w04.spr";  /* 0x0043a6d8 string */
+static char g_str_w03_spr[8] = "w03.spr";  /* 0x0043a6e0 string */
+static char g_str_04_spr[7] = "04.spr";  /* 0x0043a6e8 string */
+static char g_str_03_spr[7] = "03.spr";  /* 0x0043a6f0 string */
+static char g_str_w02_spr[8] = "w02.spr";  /* 0x0043a6f8 string */
+static char g_str_w01_spr[8] = "w01.spr";  /* 0x0043a700 string */
+static char g_str_02_spr[7] = "02.spr";  /* 0x0043a708 string */
+static char g_str_01_spr[7] = "01.spr";  /* 0x0043a710 string */
+static char g_str_arrowf_spr[11] = "arrowf.spr";  /* 0x0043a718 string */
+static char g_str_arrowETC_sp2[13] = "arrowETC.sp2";  /* 0x0043a724 string */
+static char g_str_arrow545_sp2[13] = "arrow545.sp2";  /* 0x0043a734 string */
+static char g_str_arrow544_sp2[13] = "arrow544.sp2";  /* 0x0043a744 string */
+static char g_str_arrow543_sp2[13] = "arrow543.sp2";  /* 0x0043a754 string */
+static char g_str_arrow542_sp2[13] = "arrow542.sp2";  /* 0x0043a764 string */
+static char g_str_arrow541_sp2[13] = "arrow541.sp2";  /* 0x0043a774 string */
+static char g_str_dec00_tga[10] = "dec00.tga";  /* 0x0043a784 string */
+static char g_str_BGA_00_DAT[11] = "BGA\\00.DAT";  /* 0x0043a79c string */
+static char g_str___cap_pr__03d_TGA[18] = ".\\cap\\pr_%03d.TGA";  /* 0x0043a7ac string */
+static char g_str_STAGE_CFG[10] = "STAGE.CFG";  /* 0x0043a7d0 string */
+static char g_str_LOAD_ERR_TIMEOUT___d__d__d[27] = "LOAD/ERR/TIMEOUT: %d/%d/%d";  /* 0x0043a7dc string */
+static char g_str_FPS___3_1f[11] = "FPS: %3.1f";  /* 0x0043a7f8 string */
+static char g_str_PLTIME___02d_c_02d_c_02d[25] = "PLTIME: %02d%c%02d%c%02d";  /* 0x0043a804 string */
+static char g_str_UPTIME___02d_c_02d_c_02d[25] = "UPTIME: %02d%c%02d%c%02d";  /* 0x0043a820 string */
+static int g_attract_cycle_index;
+static char g_start_directory[120];
+static Sprite g_sprite_w04;
+static CHAR g_dir_change_path[128];
+static int g_demo_song_counter;
+static Sprite g_sprite_bt_mc02;
+static Sprite g_sprite_m03;
+static char g_debug_status_line_text[80];  /* draw_debug_status_line (0x404770): vsprintf target, then drawn with font_printf_8px; no other reference */
+static uint g_init_subsystems_write_only_1;  /* one reference in PIU32.EXE: init_subsystems stores 1 (0x404736); never read, meaning unproven */
+static uint g_dir_suffix_index;
+static float g_fps_value;  /* draw_fps_overlay: frames * 240 / elapsed ticks (fstp 0x404852), printed with "FPS : %3.1f" and compared with 57.0 */
+static int g_fps_frame_count;
+static int g_fps_last_tick;
+/* used by other files too: declared in piu32.h */
+int g_screenshot_index;  /* 0x00ed07fc */
+Sprite g_sprite_arrow545;  /* 0x009306a8 */
+Sprite g_sprite_arrow542;  /* 0x009315d8 */
+Sprite g_sprite_arrow544;  /* 0x00932508 */
+Sprite g_sprite_arrow541;  /* 0x00933438 */
+Sprite g_sprite_arrow543;  /* 0x00934368 */
+Sprite g_sprite_01;  /* 0x00935320 */
+Sprite g_sprite_02;  /* 0x0093624c */
+Sprite g_sprite_w03;  /* 0x00937178 */
+Sprite g_sprite_03;  /* 0x00938fd0 */
+Sprite g_sprite_04;  /* 0x00939efc */
+Sprite g_sprite_05;  /* 0x0093ae28 */
+Sprite g_sprite_w05;  /* 0x0093bd54 */
+Sprite g_sprite_hd01;  /* 0x00a57808 */
+Sprite g_sprite_hd02;  /* 0x00a58734 */
+Sprite g_sprite_hd03;  /* 0x00a59660 */
+Sprite g_sprite_hd05;  /* 0x00a5a58c */
+Sprite g_sprite_w01;  /* 0x00dab570 */
+Sprite g_sprite_w02;  /* 0x00dac49c */
+Sprite g_sprite_arrowetc;  /* 0x00dad3d0 */
+Sprite g_sprite_bt_mc01;  /* 0x00dae300 */
+int g_dec00_texture;  /* 0x00ecac58 */
+Sprite g_sprite_m01;  /* 0x00ecac68 */
+Sprite g_sprite_m02;  /* 0x00ecbb94 */
+Sprite g_sprite_m04;  /* 0x00ecd9ec */
+Sprite g_sprite_m05;  /* 0x00ece918 */
+int g_file_load_error_count;  /* 0x00ecf89c */
+Sprite g_sprite_arrowf;  /* 0x00ecf8a0 */
+int g_file_load_count;  /* 0x00ed07d8 */
+Han *g_han;  /* 0x00ed07f4 */
+
 #ifdef PIU_ORIGINAL
 #include <direct.h>   /* _getcwd, for the matching build only */
 #endif
 
 /* 0x00404050 */
-void __cdecl load_startup_resources(void)
+void load_startup_resources(void)
 {
   tm_set_load_tag(1);
   g_current_res_pack = res_load(g_str_BGA_00_DAT);
@@ -48,7 +132,7 @@ void __cdecl load_startup_resources(void)
 }
 
 /* 0x00404240 */
-void __cdecl init_gl_state(void)
+void init_gl_state(void)
 {
   glClearColor(0.0,0.0,0.0,1.0);
   glDisable(0xb44);
@@ -95,7 +179,7 @@ typedef struct ScreenshotTgaHeader {
 PIU_ASSERT_SIZE(ScreenshotTgaHeader, 18);
 #ifdef PIU_ORIGINAL
 
-void __cdecl save_screenshot_tga(void)
+void save_screenshot_tga(void)
 {
   int viewport[4];
   ScreenshotTgaHeader header;
@@ -144,7 +228,7 @@ void __cdecl save_screenshot_tga(void)
   return;
 }
 #else
-void __cdecl save_screenshot_tga(void)
+void save_screenshot_tga(void)
 {
   ScreenshotTgaHeader header;
   int viewport[4];
@@ -199,14 +283,14 @@ void __cdecl save_screenshot_tga(void)
 #endif
 
 /* 0x004044a0 */
-void __cdecl attract_cycle_reset(void)
+void attract_cycle_reset(void)
 {
   g_attract_cycle_index = 0;
   return;
 }
 
 /* 0x004044b0 */
-void __cdecl attract_cycle_next(void)
+void attract_cycle_next(void)
 {
   switch(g_attract_cycle_index & 3) {
   case 0:
@@ -239,12 +323,12 @@ void __cdecl attract_cycle_next(void)
 #ifdef PIU_NULLPACK
 /* PIU_NULLPACK: the behaviour of the patched bin/PIU32.EXE (the lock self-test result is replaced by 1, so the
    500-step check can never fail); the code itself differs from the patch. */
-void __cdecl lockchip_startup_check(void)
+void lockchip_startup_check(void)
 {
   return;
 }
 #else
-void __cdecl lockchip_startup_check(void)
+void lockchip_startup_check(void)
 {
   int i;
 
@@ -265,7 +349,7 @@ void __cdecl lockchip_startup_check(void)
 }
 #endif
 #else
-void __cdecl lockchip_startup_check(void)
+void lockchip_startup_check(void)
 {
   int i;
 
@@ -291,7 +375,7 @@ void __cdecl lockchip_startup_check(void)
    and DATA2 subdirectories; in this build it is disabled (empty suffixes, advance never set).
     */
 
-void __cdecl pump_set_dir(int advance)
+void pump_set_dir(int advance)
 {
   int i;
   char c;
@@ -313,7 +397,7 @@ void __cdecl pump_set_dir(int advance)
 }
 
 /* 0x00404660 */
-void __cdecl init_subsystems(void)
+void init_subsystems(void)
 {
   srand(time(0));
 #ifdef PIU_ORIGINAL
@@ -346,7 +430,7 @@ void __cdecl init_subsystems(void)
 }
 
 /* 0x00404760 */
-void __cdecl shutdown_io_and_textures(void)
+void shutdown_io_and_textures(void)
 {
   io_arcade_uninitialize();
   tm_shutdown();
@@ -354,7 +438,7 @@ void __cdecl shutdown_io_and_textures(void)
 }
 
 /* 0x00404770 */
-void __cdecl draw_debug_status_line(char *fmt,...)
+void draw_debug_status_line(char *fmt,...)
 {
   if (g_draw_fps != 0) {
     va_list args;
@@ -372,7 +456,7 @@ void __cdecl draw_debug_status_line(char *fmt,...)
 }
 
 /* 0x00404800 */
-void __cdecl draw_fps_overlay(void)
+void draw_fps_overlay(void)
 {
   int tick;
   int diff;

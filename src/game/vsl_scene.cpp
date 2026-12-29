@@ -3,8 +3,16 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_error___Can_t_Load__s_[26] = "error : Can't Load  %s! \n";  /* 0x0043a4c8 string */
+static char g_str_error___Can_t_find__s_[25] = "error : Can't find %s! \n";  /* 0x0043a4e4 string */
+static VslModel g_vsl_models[99];
+static int g_vsl_scene_frame_count;
+static VslSceneFrame g_vsl_scene_frames[36000];
+static int g_vsl_model_count;
+
 /* 0x00403240 */
-int __cdecl load_vsl_scene(char *path)
+int load_vsl_scene(char *path)
 {
   int handle;
   int loaded;
@@ -52,7 +60,7 @@ int __cdecl load_vsl_scene(char *path)
 }
 
 /* 0x00403330 */
-void __cdecl draw_vsl_scene(int frame)
+void draw_vsl_scene(int frame)
 {
   
   glDisable(0xb71);
@@ -87,7 +95,7 @@ void __cdecl draw_vsl_scene(int frame)
 }
 
 /* 0x00403470 */
-void __cdecl unload_vsl_scene(void)
+void unload_vsl_scene(void)
 {
   int i;
   VslModel *model;

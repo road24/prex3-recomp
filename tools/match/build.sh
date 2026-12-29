@@ -17,9 +17,6 @@ rsync -a "$ROOT/third_party/libpng-1.2.5" "$ROOT/third_party/zlib-1.1.4" "$WORK/
 rsync -a "$HERE/shim/" "$WORK/shim/"
 # compatibility edits on the copy only
 grep -rl 'long long' "$WORK/tree/src" | xargs -r sed -i 's/unsigned long long/unsigned __int64/g; s/long long/__int64/g'
-# the port keeps globals in one pinned block (g_piu_bss + offset), which lets the compiler fold relative addresses between globals;
-# the original linked separate globals. In the COPY, declare each as its own extern variable.
-sed -i -E 's/^#define ([A-Za-z_0-9]+) \(\*\(piu_t_([A-Za-z_0-9]+) \*\)\(g_piu_bss \+ PIU_BSS_[A-Za-z_0-9]+\)\)(.*)$/extern piu_t_\2 \1;\3/' "$WORK/tree/src/generated/piu32.h"
 # Modules written as C++ (src/game/*.cpp: the classes with `this` in ecx) are compiled with /TP; the rest as C.
 # The port's own C++ redefinitions of _Static_assert/_Alignof (for g++) are removed in the copy: the shim has its own.
 sed -i '/^#define _Static_assert static_assert$/d; /^#define _Alignof alignof$/d' "$WORK/tree/src/generated/piu32.h"

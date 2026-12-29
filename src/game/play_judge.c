@@ -4,13 +4,17 @@
 #include "debug_hooks.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+/* used by other files too: declared in piu32.h */
+byte g_hit_effect_frame[10];  /* 0x00ed52e4 */
+
 #ifdef PIU_ORIGINAL
 /* debug_judge_record is a port-only hook (PIU_CALIBRATE): the original has no call there. */
 #define debug_judge_record(judgment,timer_units,bpm) ((void)0)
 #endif
 
 /* 0x0040d580 */
-void __cdecl autoplay_press_due_notes(int player)
+void autoplay_press_due_notes(int player)
 {
   PlayerState *ps;
   int block;
@@ -129,7 +133,7 @@ void __cdecl autoplay_press_due_notes(int player)
 #endif
 
 /* 0x0040d820 */
-void __cdecl judge_player_steps(int player)
+void judge_player_steps(int player)
 {
   PlayerState *ps;
   int col;

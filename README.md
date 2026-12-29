@@ -42,12 +42,25 @@ platform needs, the controls and the options.
 ## How faithful is it?
 
 The source was rebuilt one function at a time until the Microsoft compilers that built the original turned it back
-into the original program. Compiled and linked with them, this source produces `PIU32.EXE` again, byte for byte,
+into the original program. Compiled and linked with them, that source produces `PIU32.EXE` again, byte for byte,
 apart from three things:
 
 * A time stamp recording when the file was linked.
 * A block of metadata the build tools leave in the file header.
 * A 20-byte patch: the executable we used was modified to allow it to run on a PC instead of MK5 hardware.
+
+That exact state of the source is kept under the tag `v1.0-exact`. If you want to rebuild the byte-for-byte copy, check
+it out:
+
+```sh
+git checkout v1.0-exact
+tools/fetch_toolchains.sh     # once: the two Microsoft compilers
+tools/verify.sh               # builds it and compares it with your PIU32.EXE
+```
+
+Since that tag the code has been reorganised to be easier to read, and it no longer links into the same file. The 1:1
+result still stands: it was proven on the tagged source, and every one of the game's 473 functions in the current source
+still compiles to the original's instructions.
 
 With the source proven to build 1:1, the port comes next. It is built from that same source, with SDL2 and a software
 I/O board in place of the Windows, graphics, sound and arcade hardware code, and it is validated with functional tests:

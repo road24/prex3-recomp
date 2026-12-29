@@ -2,6 +2,13 @@
    Hand-maintained from here on: started from tools/group_modules.py output (2026-10-05). */
 #include "piu32.h"
 #include "game_tables.h"
+
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_InitDSound_____Cannot_set_cooper[44] = "InitDSound() : Cannot set cooperative level";  /* 0x00441310 string */
+static char g_str_InitDSound_____Cannot_create_Dso[36] = "InitDSound() : Cannot create Dsound";  /* 0x0044133c string */
+static IDirectSound *g_direct_sound;
+/* used by other files too: declared in piu32.h */
+IDirectSoundBuffer *g_wave_sound_buffers[35];  /* 0x00f3ee80 */
 #ifdef PIU_ORIGINAL
 /* The matching build: the original code, which is the DirectX SDK sample dsutil.c (DSLoadSoundBuffer,
    DSGetWaveResource with an fopen fallback added, DSFillSoundBuffer, DSParseWaveResource) plus the game's
@@ -18,7 +25,7 @@ typedef struct {
 } DSBUFFERDESC_DX7;
 
 /* 0x0041b970 */
-void __cdecl release_direct_sound(void)
+void release_direct_sound(void)
 {
   int i;
 
@@ -86,7 +93,7 @@ static IDirectSoundBufferVtbl g_sound_buffer_vtbl = {
 };
 
 /* 0x0041b970 */
-void __cdecl release_direct_sound(void)
+void release_direct_sound(void)
 {
   IDirectSoundBuffer *buffer;
   IDirectSoundBuffer **slot;
@@ -107,7 +114,7 @@ void __cdecl release_direct_sound(void)
 #endif
 
 /* 0x0041b9b0 */
-int __cdecl init_direct_sound(HWND hwnd)
+int init_direct_sound(HWND hwnd)
 {
 #ifdef PIU_ORIGINAL
   if (DirectSoundCreate(NULL,&g_direct_sound,NULL) != DS_OK) {
@@ -178,14 +185,14 @@ int __cdecl init_direct_sound(HWND hwnd)
 
 #ifdef PIU_ORIGINAL
 /* 0x0041bd20 */
-IDirectSoundBuffer * __cdecl create_sound_buffer_from_wave(IDirectSound *direct_sound,char *name)
+IDirectSoundBuffer * create_sound_buffer_from_wave(IDirectSound *direct_sound,char *name)
 {
   IDirectSoundBuffer *buffer = NULL;
   DSBUFFERDESC_DX7 desc = {0};
   BYTE *data;
 
   /* the original pushes a sixth argument (0) that load_wave_resource_or_file does not read */
-  if (((int (__cdecl *)(HMODULE,char *,WAVEFORMATEX **,byte **,uint *,int))load_wave_resource_or_file)
+  if (((int (*)(HMODULE,char *,WAVEFORMATEX **,byte **,uint *,int))load_wave_resource_or_file)
         (NULL,name,&desc.lpwfxFormat,&data,(uint *)&desc.dwBufferBytes,0)) {
     desc.dwSize = sizeof(desc);
     desc.dwFlags = DSBCAPS_STATIC | DSBCAPS_CTRLDEFAULT | DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2;
@@ -203,7 +210,7 @@ IDirectSoundBuffer * __cdecl create_sound_buffer_from_wave(IDirectSound *direct_
 }
 
 /* 0x0041bdd0 */
-int __cdecl load_wave_resource_or_file(HMODULE module,char *name,WAVEFORMATEX **format,byte **data,uint *size)
+int load_wave_resource_or_file(HMODULE module,char *name,WAVEFORMATEX **format,byte **data,uint *size)
 {
   HRSRC info;
   HGLOBAL res;
@@ -232,7 +239,7 @@ int __cdecl load_wave_resource_or_file(HMODULE module,char *name,WAVEFORMATEX **
 }
 
 /* 0x0041be90 */
-int __cdecl fill_sound_buffer(IDirectSoundBuffer *sound_buffer,byte *data,uint size)
+int fill_sound_buffer(IDirectSoundBuffer *sound_buffer,byte *data,uint size)
 {
   if (sound_buffer && data && size) {
     LPVOID mem1,mem2;
@@ -251,7 +258,7 @@ int __cdecl fill_sound_buffer(IDirectSoundBuffer *sound_buffer,byte *data,uint s
 }
 
 /* 0x0041bf50 */
-int __cdecl parse_wave_riff(void *riff,WAVEFORMATEX **format,byte **data,uint *size)
+int parse_wave_riff(void *riff,WAVEFORMATEX **format,byte **data,uint *size)
 {
   DWORD *pdw;
   DWORD *pdwEnd;
@@ -319,7 +326,7 @@ exit:
    DSBUFFERDESC (flags 0x180e2: static, volume/pan/frequency control, global
    focus, GetCurrentPosition2) with the wave's format and size, created the
    buffer with CreateSoundBuffer and copied the data with fill_sound_buffer. */
-IDirectSoundBuffer * __cdecl create_sound_buffer_from_wave(IDirectSound *direct_sound,char *name)
+IDirectSoundBuffer * create_sound_buffer_from_wave(IDirectSound *direct_sound,char *name)
 {
   WAVEFORMATEX *format;
   byte *data;
@@ -347,7 +354,7 @@ IDirectSoundBuffer * __cdecl create_sound_buffer_from_wave(IDirectSound *direct_
 }
 
 /* 0x0041bdd0 */
-int __cdecl load_wave_resource_or_file(HMODULE module,char *name,WAVEFORMATEX **format,byte **data,uint *size)
+int load_wave_resource_or_file(HMODULE module,char *name,WAVEFORMATEX **format,byte **data,uint *size)
 {
   int *riff;
   int i;
@@ -388,7 +395,7 @@ int __cdecl load_wave_resource_or_file(HMODULE module,char *name,WAVEFORMATEX **
    its one or two regions and unlocked it. */
 
 /* 0x0041bf50 */
-int __cdecl parse_wave_riff(void *riff,WAVEFORMATEX **format,byte **data,uint *size)
+int parse_wave_riff(void *riff,WAVEFORMATEX **format,byte **data,uint *size)
 {
   int *riff_end;
   uint chunk_length;

@@ -4,8 +4,59 @@
 #include "game_tables.h"
 #include "debug_hooks.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_delims_space_lf[3] = " \n";  /* 0x0043a840 char[3] */
+static char g_str__02d___08d__c_c_c_c__02d___08d__[80] = "%02d. %08d %c%c%c%c %02d. %08d %c%c%c%c %02d. %08d %c%c%c%c %02d. %08d %c%c%c%c";  /* 0x0043a950 string */
+static char g_str___H_I_G_H_S_C_O_R_E[20] = "- H I G H S C O R E";  /* 0x0043a9a0 string */
+static char g_str_add[4] = "add";  /* 0x0043a9b4 char[4] */
+static char g_str_Developed_by_AM2[23] = "      Developed by AM2";  /* 0x0043a9b8 string */
+static char g_str__c__1999_2003_Andamiro_Entertain[39] = "  (c) 1999-2003 Andamiro Entertainment";  /* 0x0043a9d0 string */
+static char g_str___PUMP_IT_UP___THE_PREMIERE_3[30] = "- PUMP IT UP - THE PREMIERE 3";  /* 0x0043a9f8 string */
+static char g_str__highscore__add__n__dv__hd__d__s[67] = " /highscore (add (n, dv, hd, d) score name) - highscore management";  /* 0x0043aa18 string */
+static char g_str___mode____n___h___d___hd___dv___[52] = "           - mode = -n, -h, -d, -hd, -dv, -c -> 0~5";  /* 0x0043aa5c string */
+static char g_str__testmode___toggle_testmode___tr[75] = " /testmode - toggle testmode. [track] [mode] It will test all song. (loop)";  /* 0x0043aa90 string */
+static char g_str__drawfps___toggle_fps_draw___inc[54] = " /drawfps - toggle fps draw. (including uptime print)";  /* 0x0043aadc string */
+static char g_str__help___to_get_help[21] = " /help - to get help";  /* 0x0043ab14 string */
+static char g_str__credit___Andamiro_R_D2_Team[30] = " /credit - Andamiro R&D2 Team";  /* 0x0043ab2c string */
+static char g_str__history___to_get_history[27] = " /history - to get history";  /* 0x0043ab4c string */
+static char g_str__autoplay___Automatic_step_push[33] = " /autoplay - Automatic step push";  /* 0x0043ab68 string */
+static char g_str__play_step_mode__n___h___d___c___[69] = " /play step mode(-n, -h, -d, -c, -hd, -dv) [mp3name] - for step test";  /* 0x0043ab90 string */
+static char g_str_Command_List__[15] = "Command List -";  /* 0x0043abd8 string */
+static char g_str_8___s[6] = "8: %s";  /* 0x0043abe8 string */
+static char g_str_7___s[6] = "7: %s";  /* 0x0043abf0 string */
+static char g_str_6___s[6] = "6: %s";  /* 0x0043abf8 string */
+static char g_str_5___s[6] = "5: %s";  /* 0x0043ac00 string */
+static char g_str_4___s[6] = "4: %s";  /* 0x0043ac08 string */
+static char g_str_3___s[6] = "3: %s";  /* 0x0043ac10 string */
+static char g_str_2___s[6] = "2: %s";  /* 0x0043ac18 string */
+static char g_str_1___s[6] = "1: %s";  /* 0x0043ac20 string */
+static char g_str_s2[3] = "s2";  /* 0x0043ac28 char[3] */
+static char g_str_s1[3] = "s1";  /* 0x0043ac2c char[3] */
+static char g_str_CurState___s1____d__s2____d[28] = "CurState : s1 = %d, s2 = %d";  /* 0x0043ac30 string */
+static char g_str_s2____2p_s_HighSpeed[40] = "                   s2 -> 2p's HighSpeed";  /* 0x0043ac4c char[40] */
+static char g_str_Variable___s1____1p_s_HighSpeed[40] = "        Variable - s1 -> 1p's HighSpeed";  /* 0x0043ac74 char[40] */
+static char g_str_Usage____set_variable_value[28] = "Usage : /set variable value";  /* 0x0043ac9c string */
+static char g_str___Setting_System_Variable[26] = "- Setting System Variable";  /* 0x0043acb8 string */
+static char g_str_CMD____s[10] = "CMD : %s\n";  /* 0x0043acd4 string */
+static char g_str_close_bracket[2] = "]";  /* 0x0043ace0 char[2] */
+static int g_console_history_count;
+static char *g_console_token;  /* strtok result, stored only: console_execute_command 0x405c5f, 0x405c9d */
+static int g_console_blink_frame;
+static char g_console_lines[10][78];  /* console output lines, newest first: console_printf 0x405d20 moves rows 9..1 down with strncpy(,,78) (0xed0ade down to 0xed086e, step 0x4e) and vsprintf()s row 0; console_draw_line 0x405d97 indexes it by line*78 */
+static char g_console_input[80];
+static char g_console_history[8][80];
+static int g_console_cursor;
+static int g_console_history_pos;
+static byte g_console_insert_mode;
+static byte g_console_open;
+/* used by other files too: declared in piu32.h */
+byte g_draw_fps;  /* 0x00ed07f0 */
+char g_empty_string[4];  /* 0x00ed080c */
+int g_console_argc;  /* 0x00ed0e04 */
+char g_console_argv[8][80];  /* 0x00ed0e08 */
+
 /* 0x00405740 */
-void __cdecl cmd_highscore(void)
+void cmd_highscore(void)
 {
   int i;
   uint score;
@@ -52,7 +103,7 @@ void __cdecl cmd_highscore(void)
 }
 
 /* 0x00405850 */
-void __cdecl cmd_testmode(void)
+void cmd_testmode(void)
 {
   if (1 < g_console_argc) {
     g_testmode_song_index = atoi(g_console_argv[1]);
@@ -69,14 +120,14 @@ void __cdecl cmd_testmode(void)
 }
 
 /* 0x004058a0 */
-void __cdecl cmd_drawfps(void)
+void cmd_drawfps(void)
 {
   g_draw_fps = g_draw_fps == 0;
   return;
 }
 
 /* 0x004058b0 */
-void __cdecl cmd_credit(void)
+void cmd_credit(void)
 {
   console_printf(g_empty_string);
   console_printf(g_str___PUMP_IT_UP___THE_PREMIERE_3);
@@ -86,7 +137,7 @@ void __cdecl cmd_credit(void)
 }
 
 /* 0x004058e0 */
-void __cdecl cmd_help(void)
+void cmd_help(void)
 {
   console_printf(g_empty_string);
   console_printf(g_str_Command_List__);
@@ -103,14 +154,14 @@ void __cdecl cmd_help(void)
 }
 
 /* 0x00405960 */
-void __cdecl cmd_autoplay(void)
+void cmd_autoplay(void)
 {
   g_autoplay = g_autoplay == 0;
   return;
 }
 
 /* 0x00405970 */
-void __cdecl cmd_history(void)
+void cmd_history(void)
 {
   console_printf(g_empty_string);
   console_printf(g_str_1___s,g_console_history[0]);
@@ -125,7 +176,7 @@ void __cdecl cmd_history(void)
 }
 
 /* 0x00405a00 */
-void __cdecl cmd_set(void)
+void cmd_set(void)
 {
   int result;
   
@@ -155,7 +206,7 @@ void __cdecl cmd_set(void)
 }
 
 /* 0x00405ae0 */
-void __cdecl console_add_history(char *line)
+void console_add_history(char *line)
 {
   int i;
 
@@ -172,7 +223,7 @@ void __cdecl console_add_history(char *line)
 }
 
 /* 0x00405c00 */
-void __cdecl console_execute_command(char *line)
+void console_execute_command(char *line)
 {
   int i;
   
@@ -204,7 +255,7 @@ void __cdecl console_execute_command(char *line)
 }
 
 /* 0x00405d20 */
-void __cdecl console_printf(char *fmt,...)
+void console_printf(char *fmt,...)
 {
   int i;
   va_list args;
@@ -219,7 +270,7 @@ void __cdecl console_printf(char *fmt,...)
 }
 
 /* 0x00405d60 */
-void __cdecl console_draw_line(int line)
+void console_draw_line(int line)
 {
   if (line >= 10) {
     line = 9;
@@ -235,7 +286,7 @@ void __cdecl console_draw_line(int line)
 }
 
 /* 0x00405de0 */
-void __cdecl console_draw(void)
+void console_draw(void)
 {
   int line;
   
@@ -263,20 +314,20 @@ void __cdecl console_draw(void)
 }
 
 /* 0x00405f10 */
-void __cdecl console_toggle(void)
+void console_toggle(void)
 {
   g_console_open = g_console_open == 0;
   return;
 }
 
 /* 0x00405f20 */
-byte __cdecl console_is_open(void)
+byte console_is_open(void)
 {
   return g_console_open;
 }
 
 /* 0x00405b40 */
-void __cdecl console_history_newer(void)
+void console_history_newer(void)
 {
   int pos;
 
@@ -303,7 +354,7 @@ copy:
 
 /* 0x00405bb0 */
 /* older entry: the history is 8 lines of 80 bytes with the newest at index 0 (console_add_history) */
-void __cdecl console_history_older(void)
+void console_history_older(void)
 {
   g_console_history_pos = g_console_history_pos + 1;
   g_console_cursor = 0;
@@ -315,7 +366,7 @@ void __cdecl console_history_older(void)
 }
 
 /* 0x00405f30 */
-void __cdecl console_handle_key(int ch,int scancode)
+void console_handle_key(int ch,int scancode)
 {
   int len;
   int i;
@@ -379,7 +430,7 @@ void __cdecl console_handle_key(int ch,int scancode)
 }
 
 /* 0x00406110 */
-void __cdecl console_init_insert_mode(void)
+void console_init_insert_mode(void)
 {
   g_console_insert_mode = 1;
   return;

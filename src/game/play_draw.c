@@ -3,8 +3,33 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static int g_lightmap_flash_frames[3];
+static int g_arrow_anim_frame;
+/* used by other files too: declared in piu32.h */
+int g_lightmap_block;  /* 0x00ed5098 */
+uint g_draw_row;  /* 0x00ed509c */
+int g_beat_phase;  /* 0x00ed52cc */
+int g_lightmap_prev_block;  /* 0x00ed5300 */
+double g_lightmap_block_elapsed;  /* 0x00ed5308 */
+int g_judge_windows[8];  /* 0x00ed531c */
+int g_row_timer_base_00ed5340;  /* 0x00ed5340 */
+uint g_lightmap_row;  /* 0x00ed5348 */
+int g_row_timers[20];  /* 0x00ed5350 */
+int g_draw_block;  /* 0x00ed53a0 */
+double g_block_start_offset[2];  /* 0x00ed53a8 */
+byte g_hold_active[10];  /* 0x00ed53cc */
+uint g_lightmap_scroll_row;  /* 0x00ed53d8 */
+uint g_lightmap_row_base;  /* 0x00ed53dc */
+uint g_lightmap_scroll_row_prev;  /* 0x00ed53e0 */
+float g_lightmap_row_position;  /* 0x00ed53e4 */
+uint g_scroll_row;  /* 0x00ed53e8 */
+uint g_judge_row_base;  /* 0x00ed53ec */
+uint g_scroll_row_prev;  /* 0x00ed53f0 */
+float g_draw_row_position;  /* 0x00ed53f4 */
+
 /* 0x00409fa0 */
-void __cdecl draw_hit_effects(int column_base)
+void draw_hit_effects(int column_base)
 {
   float effect_scale;
   
@@ -195,7 +220,7 @@ void __cdecl draw_hit_effects(int column_base)
 
 /* 0x0040a930 */
 /* The tail of play_lightmap: its own function in the binary (reached by a jmp). */
-void __cdecl lightmap_step_lamps(void)
+void lightmap_step_lamps(void)
 {
   if (g_lightmap_flash_frames[0] < 0xe) {
     g_lightmap_flash_frames[0]++;
@@ -227,7 +252,7 @@ void __cdecl lightmap_step_lamps(void)
 }
 
 /* 0x0040a9c0 */
-void __cdecl draw_panel_press_flash(int column_base)
+void draw_panel_press_flash(int column_base)
 {
   double flash_scale;
   
@@ -302,7 +327,7 @@ void __cdecl draw_panel_press_flash(int column_base)
 }
 
 /* 0x0040adb0 */
-void __cdecl draw_zone_sprites_with_beat_glow(int column_base,int beat_phase,int is_double)
+void draw_zone_sprites_with_beat_glow(int column_base,int beat_phase,int is_double)
 {
   glColor4f(1.0,1.0,1.0,1.0);
   glPushMatrix();
@@ -343,7 +368,7 @@ void __cdecl draw_zone_sprites_with_beat_glow(int column_base,int beat_phase,int
 }
 
 /* 0x0040aea0 */
-void __cdecl draw_zone_p1(void)
+void draw_zone_p1(void)
 {
   if ((g_mode_flags & 0x400) == 0) {
     draw_zone_sprites_with_beat_glow(0,g_beat_phase,0);
@@ -352,7 +377,7 @@ void __cdecl draw_zone_p1(void)
 }
 
 /* 0x0040aec0 */
-void __cdecl draw_zone_p2(void)
+void draw_zone_p2(void)
 {
   if ((g_p2_mode_flags & 0x400) == 0) {
     draw_zone_sprites_with_beat_glow(5,g_beat_phase,0);
@@ -361,7 +386,7 @@ void __cdecl draw_zone_p2(void)
 }
 
 /* 0x0040aee0 */
-void __cdecl draw_zone_double(void)
+void draw_zone_double(void)
 {
   if (((((byte)g_game_flags & 1) != 0) && ((g_mode_flags & 0x400) == 0)) ||
      ((((byte)g_game_flags & 2) != 0 && ((g_p2_mode_flags & 0x400) == 0)))) {
@@ -372,7 +397,7 @@ void __cdecl draw_zone_double(void)
 }
 
 /* 0x0040af30 */
-void __cdecl play_lightmap(void)
+void play_lightmap(void)
 {
   int block;
   float overshoot;
@@ -540,7 +565,7 @@ void __cdecl play_lightmap(void)
       } \
     }
 
-void __cdecl draw_and_advance_step_rows(int column_base)
+void draw_and_advance_step_rows(int column_base)
 {
   PlayerState *player;
   int speed;
@@ -953,7 +978,7 @@ hold_end:
 #undef CELL
 }
 
-void __cdecl draw_and_advance_step_rows(int column_base)
+void draw_and_advance_step_rows(int column_base)
 {
     PlayerState *player;
     double *start_offset;
@@ -1230,7 +1255,7 @@ block_change:
 #endif
 
 /* 0x0040d170 */
-void __cdecl draw_step_rows_p1(void)
+void draw_step_rows_p1(void)
 {
   glPushMatrix();
   glTranslatef(28.0,0.0,0.0);
@@ -1242,7 +1267,7 @@ void __cdecl draw_step_rows_p1(void)
 }
 
 /* 0x0040d1a0 */
-void __cdecl draw_step_rows_p2(void)
+void draw_step_rows_p2(void)
 {
   glPushMatrix();
   glTranslatef(348.0,0.0,0.0);
@@ -1254,7 +1279,7 @@ void __cdecl draw_step_rows_p2(void)
 }
 
 /* 0x0040d1d0 */
-void __cdecl draw_step_rows_double(void)
+void draw_step_rows_double(void)
 {
   glPushMatrix();
   glTranslatef(65.0,0.0,0.0);
@@ -1280,7 +1305,7 @@ static float judgment_popin_scale(int index)
 #endif
 
 /* 0x0040d220 */
-void __cdecl draw_judgment_and_combo(int player)
+void draw_judgment_and_combo(int player)
 {
   int side;  /* the player as passed: 2 selects the centred judgment x in double mode */
   float f;   /* pop-in scale, then the fade alpha (the original keeps it in the argument slot) */
@@ -1384,7 +1409,7 @@ void __cdecl draw_judgment_and_combo(int player)
 }
 
 /* 0x0040d550 */
-void __cdecl draw_judgments_all_players(void)
+void draw_judgments_all_players(void)
 {
   if (((byte)g_game_flags & 1) != 0) {
     draw_judgment_and_combo(0);

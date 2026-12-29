@@ -3,8 +3,29 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_T[2] = "T";  /* 0x004408dc char[2] */
+static char g_str_delims_space_tab_cr_lf[5] = " \t\r\n";  /* 0x00441178 char[5] */
+static char g_str_sp2[4] = "sp2";  /* 0x00441250 char[4] */
+static char g_str_spr[4] = "spr";  /* 0x00441254 char[4] */
+static char g_str_tga[4] = "tga";  /* 0x00441258 char[4] */
+static char g_str_delims_space_dot[3] = " .";  /* 0x0044125c char[3] */
+static char g_str_dot[2] = ".";  /* 0x00441260 char[2] */
+static char g_str_TM___SPRITE____spLoadTarga___s__[52] = "TM - SPRITE : _spLoadTarga( %s ) - file not found\n ";  /* 0x00441264 string */
+static char g_str_NUM[4] = "NUM";  /* 0x00441298 char[4] */
+static char g_str_TYPE[5] = "TYPE";  /* 0x0044129c char[5] */
+static char g_str__spLoadSPR___s_____file_not_foun[36] = "_spLoadSPR( %s ) - file not found\n ";  /* 0x004412a4 string */
+static char g_str_PATTERN[8] = "PATTERN";  /* 0x004412c8 string */
+static char g_str_ANI[4] = "ANI";  /* 0x004412d0 char[4] */
+static char g_str_TILE[5] = "TILE";  /* 0x004412d4 char[5] */
+static char g_str__spLoadSP2___s_____file_not_foun[36] = "_spLoadSP2( %s ) - file not found\n ";  /* 0x004412dc string */
+static char *g_spr_token;  /* strtok result, stored only: spr_parse_frame_line 0x41a54a.. `mov ds:0xefcd94,eax` after call strtok */
+static char g_sp2_line[256];  /* sp_load_sp2: the line buffer (res_fgets of 0xfa bytes, then strtok); its address is also the end bound of the g_tm_slots loop in tm_find_texture */
+static char g_spr_texture_name[64];  /* one reference: spr_parse_frame_line passes it to tm_get_texture_info as the name output (strncpy of 0x20 bytes); never read */
+static char g_spr_line[256];  /* sp_load_spr: the line buffer (res_fgets of 0xfa bytes, then strtok); no other reference */
+
 /* 0x00419eb0 */
-void __cdecl sp_draw_sprite(Sprite *sprite,float progress)
+void sp_draw_sprite(Sprite *sprite,float progress)
 {
   int w;
   int h;
@@ -62,7 +83,7 @@ void __cdecl sp_draw_sprite(Sprite *sprite,float progress)
 }
 
 /* 0x0041a0e0 */
-void __cdecl draw_frame_quad_stretched(SpriteFrame *frame,int y_bottom,int y_top)
+void draw_frame_quad_stretched(SpriteFrame *frame,int y_bottom,int y_top)
 {
   tm_bind_texture(frame->texture);
   glBegin(7);
@@ -81,7 +102,7 @@ void __cdecl draw_frame_quad_stretched(SpriteFrame *frame,int y_bottom,int y_top
 }
 
 /* 0x0041a170 */
-void __cdecl draw_textured_frame_quad(SpriteFrame *frame)
+void draw_textured_frame_quad(SpriteFrame *frame)
 {
   tm_bind_texture(frame->texture);
   glBegin(7);
@@ -100,7 +121,7 @@ void __cdecl draw_textured_frame_quad(SpriteFrame *frame)
 }
 
 /* 0x0041a200 */
-void __cdecl sp_draw_frame(SpriteFrame *frame)
+void sp_draw_frame(SpriteFrame *frame)
 {
   tm_bind_texture(frame->texture);
   glBegin(7);
@@ -119,7 +140,7 @@ void __cdecl sp_draw_frame(SpriteFrame *frame)
 }
 
 /* 0x0041a2b0 */
-int __cdecl sp_load_sprite(Sprite *sprite,char *path)
+int sp_load_sprite(Sprite *sprite,char *path)
 {
   char *ext;
   int result;
@@ -149,7 +170,7 @@ int __cdecl sp_load_sprite(Sprite *sprite,char *path)
 }
 
 /* 0x0041a390 */
-int __cdecl sp_load_targa(Sprite *sprite,char *path)
+int sp_load_targa(Sprite *sprite,char *path)
 {
   int texture;
   int height;
@@ -179,7 +200,7 @@ int __cdecl sp_load_targa(Sprite *sprite,char *path)
 }
 
 /* 0x0041a450 */
-int __cdecl sp_load_spr(Sprite *sprite,char *path)
+int sp_load_spr(Sprite *sprite,char *path)
 {
   int handle;
   char *keyword;
@@ -209,7 +230,7 @@ int __cdecl sp_load_spr(Sprite *sprite,char *path)
 }
 
 /* 0x0041a530 */
-void __cdecl spr_parse_frame_line(Sprite *sprite)
+void spr_parse_frame_line(Sprite *sprite)
 {
   int frame_index;
   Sprite *spr;
@@ -264,7 +285,7 @@ void __cdecl spr_parse_frame_line(Sprite *sprite)
 }
 
 /* 0x0041a6d0 */
-void __cdecl spr_parse_type_line(Sprite *sprite)
+void spr_parse_type_line(Sprite *sprite)
 {
   char *token;
   int value;
@@ -298,7 +319,7 @@ void __cdecl spr_parse_type_line(Sprite *sprite)
 }
 
 /* 0x0041a7a0 */
-void __cdecl spr_parse_num_line(Sprite *sprite)
+void spr_parse_num_line(Sprite *sprite)
 {
   strtok(NULL,g_str_delims_space_tab_cr_lf);
   memset(sprite->frames,0,0xf00);
@@ -306,7 +327,7 @@ void __cdecl spr_parse_num_line(Sprite *sprite)
 }
 
 /* 0x0041a7d0 */
-int __cdecl sp_load_sp2(Sprite *sprite,char *path)
+int sp_load_sp2(Sprite *sprite,char *path)
 {
   int handle;
   char *keyword;
@@ -336,7 +357,7 @@ int __cdecl sp_load_sp2(Sprite *sprite,char *path)
 }
 
 /* 0x0041a8b0 */
-void __cdecl sp2_parse_frame_line(Sprite *sprite)
+void sp2_parse_frame_line(Sprite *sprite)
 {
   int frame_index;
   char *token;
@@ -380,7 +401,7 @@ void __cdecl sp2_parse_frame_line(Sprite *sprite)
 }
 
 /* 0x0041a9f0 */
-void __cdecl replace_extension(char *path,char *ext)
+void replace_extension(char *path,char *ext)
 {
   int len;
   int i;
@@ -395,7 +416,7 @@ void __cdecl replace_extension(char *path,char *ext)
 }
 
 /* 0x0041aa30 */
-int __cdecl copy_path_basename(char *dest,char *path)
+int copy_path_basename(char *dest,char *path)
 {
   int i;
 

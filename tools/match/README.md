@@ -47,8 +47,6 @@ Override locations with `VC6PP` and `MATCH_WORK`. VC7.0 (`archaic-msvc/msvc700`)
 - **Loop-head alignment:** the original has `jmp` over padding to a 16-byte boundary before some loop heads and aligned `ret`s
   (`eeprom_write_word`, `eeprom_select`). No compiler flag tried (`/O2 /Ox /G5 /G6 /G7 /Gy /Oa /Ow /Ob0 /Oy-`) produces it; cause unknown.
 - Register allocation differs in a few small functions (`inv_bits`, `split_whitespace_tokens`); declaration order did not change it.
-- **Pinned globals:** the port keeps globals in `g_piu_bss + offset`, which lets the compiler fold relative addresses between two globals
-  (e.g. `lea ecx,[eax-0x408]`). `build.sh` declares each one as its own `extern` in the copy, as the original linked them.
 - Forms that matched in loops: counted `for (i = 8; i != 0; i--)` with compound assignments (`inv_bits`); `data[i] = f(data[i]); data[i] ^= k;`
   in place (`lockchip_decrypt_buffer`).
 - Texture-quad functions (`draw_small_digit`, `draw_textured_quad_44x45`, `draw_combo_digit_quad`, `font_tga_draw_glyph`, `big_font_draw_glyph*`) matched

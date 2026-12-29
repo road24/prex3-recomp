@@ -148,6 +148,6 @@ One script: `tools/run_test_native.sh tests/boot_to_start.piu` (likewise `run_te
 | `src/generated/` | `piu32.h` (types and globals, maintained by hand) and the tables extracted from the original |
 | `third_party/` | zlib 1.1.4 and libpng 1.2.5 (the versions the original linked), and dr_libs |
 | `tools/match/` | Compiles with the original compiler and compares function by function |
-| `tools/link/` | Links with the original linker and compares the whole file |
+| `tools/link/` | Links with the original linker and compares the whole file (on the tag `v1.0-exact`) |
 | `tools/hooks/` | Runs the original `PIU32.EXE` on a PC with no arcade hardware |
 | `tests/` | Scenario scripts |

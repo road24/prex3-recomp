@@ -4,9 +4,15 @@
 #include "plat.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_TITLE__s_PNZ[13] = "TITLE\\%s.PNZ";  /* 0x004409b4 string */
+static byte *g_png_mem_data;  /* decode_png_from_memory 0x416ebe stores its src argument; png_read_from_memory_callback 0x417094 adds g_png_mem_pos and copies from it */
+static char g_title_card_path[64];  /* show_title_card (0x416e30): sprintf("TITLE\%s.PNZ") target passed to decode_file; no other reference */
+static uint g_png_mem_pos;  /* read offset into g_png_mem_data: zeroed at 0x416eb4, += length at 0x4170c2 (dword; signedness not shown by the code) */
+
 /* 0x00416d50 */
 #ifdef PIU_ORIGINAL
-void __cdecl show_fullscreen_rgb_640x480(byte *rgb)
+void show_fullscreen_rgb_640x480(byte *rgb)
 
 {
   byte r;
@@ -42,7 +48,7 @@ void __cdecl show_fullscreen_rgb_640x480(byte *rgb)
   return;
 }
 #else
-void __cdecl show_fullscreen_rgb_640x480(byte *rgb)
+void show_fullscreen_rgb_640x480(byte *rgb)
 {
   byte r;
   byte g;
@@ -84,7 +90,7 @@ void __cdecl show_fullscreen_rgb_640x480(byte *rgb)
 #endif
 
 /* 0x00416e30 */
-void __cdecl show_title_card(char *name)
+void show_title_card(char *name)
 {
   int height;
   int width;
@@ -98,7 +104,7 @@ void __cdecl show_title_card(char *name)
 }
 
 /* 0x00416e90 */
-int __cdecl decode_png_from_memory(byte *dest,void *src,int *width,int *height,int *bits_per_pixel)
+int decode_png_from_memory(byte *dest,void *src,int *width,int *height,int *bits_per_pixel)
 {
   int jmp_code;
   int row_bytes;
@@ -167,7 +173,7 @@ int __cdecl decode_png_from_memory(byte *dest,void *src,int *width,int *height,i
 }
 
 /* 0x00417090 */
-void __cdecl png_read_from_memory_callback(void *png_ptr,byte *data,uint length)
+void png_read_from_memory_callback(void *png_ptr,byte *data,uint length)
 {
   memcpy(data,g_png_mem_data + g_png_mem_pos,length);
   g_png_mem_pos = g_png_mem_pos + length;

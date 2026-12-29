@@ -8,7 +8,7 @@
 inline void *operator new(size_t, void *where) { return where; }
 
 /* 0x00403d70 */
-void __cdecl static_init_log_object(void)
+void static_init_log_object(void)
 {
   static_init_construct_log_object();
   static_init_register_log_object_dtor();
@@ -16,21 +16,21 @@ void __cdecl static_init_log_object(void)
 }
 
 /* 0x00403d80 */
-void __cdecl static_init_construct_log_object(void)
+void static_init_construct_log_object(void)
 {
   new (&g_log_object) LogObject;
   return;
 }
 
 /* 0x00403d90 */
-void __cdecl static_init_register_log_object_dtor(void)
+void static_init_register_log_object_dtor(void)
 {
   atexit(static_dtor_log_object);
   return;
 }
 
 /* 0x00403da0 */
-void __cdecl static_dtor_log_object(void)
+void static_dtor_log_object(void)
 {
   (&g_log_object)->~LogObject();
   return;
@@ -47,12 +47,12 @@ LogObject::~LogObject()
 
 /* 0x00406160 */
 #ifdef PIU_ORIGINAL
-void __cdecl log_printf_noop(void *first,...)
+void log_printf_noop(void *first,...)
 {
   return;
 }
 #else
-void __cdecl log_printf_noop(void *first,...)
+void log_printf_noop(void *first,...)
 {
   /* The original is a bare `ret`: its callers push either (&g_log_object, fmt, args...) or
      (fmt, args...) and the function ignores them. The rebuild can write the messages out

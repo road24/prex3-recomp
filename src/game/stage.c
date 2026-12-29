@@ -5,8 +5,54 @@
 #include "plat.h"
 #include "lockchip_emu.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str__testmode2[11] = "/testmode2";  /* 0x0043a8d4 string */
+static char g_str__h[3] = "-h";  /* 0x0043a930 char[3] */
+static char g_str__play[6] = "/play";  /* 0x0043a940 string */
+static char g_str__s___OK[8] = "%s...OK";  /* 0x004401a0 string */
+static char g_str__s___[6] = "%s...";  /* 0x004401a8 string */
+static char g_str_AUDIO__s_AUD[13] = "AUDIO\\%s.AUD";  /* 0x004401b0 string */
+static char g_str_BGA__s_DAT___OK[16] = "BGA\\%s.DAT...OK";  /* 0x004401c0 string */
+static char g_str_main_vsl[9] = "main.vsl";  /* 0x004401d0 string */
+static char g_str_BGA__s_DAT[11] = "BGA\\%s.DAT";  /* 0x004401dc string */
+static char g_str_Now_Loading__s____OK[21] = "Now Loading %s... OK";  /* 0x004401e8 string */
+static char g_str__demo2[7] = "-demo2";  /* 0x00440200 string */
+static char g_str__demo[6] = "-demo";  /* 0x00440208 string */
+static char g_str__nm[4] = "-nm";  /* 0x00440210 char[4] */
+static char g_str__hd[4] = "-hd";  /* 0x00440214 char[4] */
+static char g_str__d[3] = "-d";  /* 0x00440218 char[3] */
+static char g_str__dv[4] = "-dv";  /* 0x0044021c char[4] */
+static char g_str__c[3] = "-c";  /* 0x00440220 char[3] */
+static char g_str__n[3] = "-n";  /* 0x00440224 char[3] */
+static char g_str_T_s[4] = "T%s";  /* 0x00440228 char[4] */
+static char g_str__s_step_mode__n___h___d___c___hd[55] = "%s step mode(-n, -h, -d, -c, -hd, -dv, -nm) [mp3name]\n";  /* 0x0044022c string */
+static char g_str__d___d__in__d_mode__Loop____d[30] = "%d [%d] in %d mode, Loop : %d";  /* 0x00440264 string */
+static char g_str__testmode2__d__s[17] = "/testmode2 %d %s";  /* 0x00440284 string */
+static int g_stage_media_tick;
+static char g_stage_audio_name_override[64];
+static CHAR g_stage_path_buffer[128];
+static int g_testmode_loop_count;
+static int g_media_tick_prev;
+static byte g_stage_from_play_command;
+static int g_stage_bg_is_vsl;
+static int g_p1_target_speed;
+static int g_p2_target_speed;
+/* used by other files too: declared in piu32.h */
+byte g_autoplay;  /* 0x00ed5094 */
+PlayerState g_players[2];  /* 0x00ed50a0 */
+byte g_testmode;  /* 0x00ed52a8 */
+float g_stage_score_judge[8];  /* 0x00ed52ac */
+int g_testmode_song_index;  /* 0x00ed52d0 */
+byte g_panel_flash_frame[10];  /* 0x00ed52f0 */
+int g_gauge_factor_miss_delta;  /* 0x00ed5318 */
+int g_gauge_factor_max;  /* 0x00ed5344 */
+int g_p2_mode_flags;  /* 0x00ed53bc */
+int g_gauge_factor_min;  /* 0x00ed53c0 */
+int g_testmode_mode_index;  /* 0x00ed53c4 */
+int g_media_tick_delta;  /* 0x00ed53c8 */
+
 /* 0x00410340 */
-void __cdecl start_stage(void)
+void start_stage(void)
 {
   int mode;
   uint flags;
@@ -369,12 +415,12 @@ void __cdecl start_stage(void)
 #ifdef PIU_ORIGINAL
 #ifdef PIU_NULLPACK
 /* PIU_NULLPACK: the behaviour of the patched bin/PIU32.EXE (self-test result replaced by 1: the check never fails). */
-void __cdecl lockchip_stage_check(void)
+void lockchip_stage_check(void)
 {
   return;
 }
 #else
-void __cdecl lockchip_stage_check(void)
+void lockchip_stage_check(void)
 {
   if (lockchip_self_test() == 0) {
     Sleep(200);
@@ -392,7 +438,7 @@ void __cdecl lockchip_stage_check(void)
 }
 #endif
 #else
-void __cdecl lockchip_stage_check(void)
+void lockchip_stage_check(void)
 {
   if (lockchip_self_test() == 0) {
     plat_sleep_ms(200);   /* rebuild: the original: Sleep */
@@ -403,7 +449,7 @@ void __cdecl lockchip_stage_check(void)
 #endif
 
 /* 0x00410df0 */
-void __cdecl testmode_run_next_song(void)
+void testmode_run_next_song(void)
 {
   int i;
   char cmd [60];
@@ -455,7 +501,7 @@ found:
 }
 
 /* 0x00410f40 */
-void __cdecl end_stage(void)
+void end_stage(void)
 {
   free_step_data();
   unload_vsl_scene();
@@ -471,7 +517,7 @@ void __cdecl end_stage(void)
 }
 
 /* 0x00410f80 */
-void __cdecl update_p1_block_speed(void)
+void update_p1_block_speed(void)
 {
   int block;
   int sub;
@@ -498,7 +544,7 @@ void __cdecl update_p1_block_speed(void)
 }
 
 /* 0x00411010 */
-void __cdecl update_p2_block_speed(void)
+void update_p2_block_speed(void)
 {
   int block;
   int sub;
@@ -525,7 +571,7 @@ void __cdecl update_p2_block_speed(void)
 }
 
 /* 0x004110a0 */
-void __cdecl draw_combo_digit_quad(int digit)
+void draw_combo_digit_quad(int digit)
 {
   float s;
   float t;
@@ -550,7 +596,7 @@ void __cdecl draw_combo_digit_quad(int digit)
 }
 
 /* 0x00411160 */
-void __cdecl draw_combo_compare_quad(int kind)
+void draw_combo_compare_quad(int kind)
 {
   float s1;
   float s2;
@@ -589,7 +635,7 @@ void __cdecl draw_combo_compare_quad(int kind)
 }
 
 /* 0x00411210 */
-void __cdecl max_combo_draw(int combo)
+void max_combo_draw(int combo)
 {
   int i;
   
@@ -618,7 +664,7 @@ void __cdecl max_combo_draw(int combo)
 }
 
 /* 0x004112d0 */
-void __cdecl play_stage_frame(void)
+void play_stage_frame(void)
 {
   int tick;
   uint flags;   /* copy of g_game_flags, refreshed after the calls that the original reloads it after; the original
@@ -950,7 +996,7 @@ void __cdecl play_stage_frame(void)
 /* 0x00411b90 */
 /* the smaller of two values, in the compare form of the original (a >= b first) */
 #define GAUGE_MIN(a,b) (((a) >= (b)) ? (b) : (a))
-void __cdecl draw_gauge_bar(int player)
+void draw_gauge_bar(int player)
 {
   int phase;
   PlayerState *p;

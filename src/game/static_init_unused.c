@@ -13,19 +13,19 @@
 
 #define X(fn,var) \
   extern int g_unused_int30_##var; \
-  void __cdecl static_init_unused_int30_##fn(void) { g_unused_int30_##var = 30; } \
-  void __cdecl thunk_static_init_unused_int30_##fn(void) { static_init_unused_int30_##fn(); }
+  void static_init_unused_int30_##fn(void) { g_unused_int30_##var = 30; } \
+  void thunk_static_init_unused_int30_##fn(void) { static_init_unused_int30_##fn(); }
 STATIC_INIT_UNUSED_INT30(X)
 #undef X
 
 #define X(fn,var) \
   extern float g_unused_f4096_##var; \
-  void __cdecl static_init_unused_f4096_##fn(void) { g_unused_f4096_##var = 4096.0f; } \
-  void __cdecl thunk_static_init_unused_f4096_##fn(void) { static_init_unused_f4096_##fn(); }
+  void static_init_unused_f4096_##fn(void) { g_unused_f4096_##var = 4096.0f; } \
+  void thunk_static_init_unused_f4096_##fn(void) { static_init_unused_f4096_##fn(); }
 STATIC_INIT_UNUSED_F4096(X)
 #undef X
 
 /* 0x00401040 and 0x004014b0: the CRT table entries of the two array initializers */
-void __cdecl thunk_static_init_anim_textures_500(void) { static_init_anim_textures_500(); }
-void __cdecl thunk_static_init_materials_500(void) { static_init_materials_500(); }
+void thunk_static_init_anim_textures_500(void) { static_init_anim_textures_500(); }
+void thunk_static_init_materials_500(void) { static_init_materials_500(); }
 #endif

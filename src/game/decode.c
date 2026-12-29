@@ -3,8 +3,13 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_Decode_File_Error____s__Cannot_L[38] = "Decode_File Error : %s (Cannot Load)\n";  /* 0x00442404 string */
+static byte g_decode_key_stream[1024];
+static byte g_decode_key_block[1024];
+
 /* 0x0041d1f0 */
-byte __cdecl inv_bits(byte value)
+byte inv_bits(byte value)
 {
   byte result = 0;
   byte mask = 0x80;
@@ -22,7 +27,7 @@ byte __cdecl inv_bits(byte value)
 }
 
 /* 0x0041d220 */
-int __cdecl lockchip_decrypt_buffer(int file_offset,byte *data,int size)
+int lockchip_decrypt_buffer(int file_offset,byte *data,int size)
 {
   int i;
   
@@ -41,7 +46,7 @@ int __cdecl lockchip_decrypt_buffer(int file_offset,byte *data,int size)
 }
 
 /* 0x0041d290 */
-int __cdecl decode_file(char *path,byte *dest)
+int decode_file(char *path,byte *dest)
 {
   char *log_path;
   byte *data;
@@ -60,7 +65,7 @@ int __cdecl decode_file(char *path,byte *dest)
   ovr_fread(&file_offset,4,file);   /* rebuild: the original read it into the path argument */
   ovr_fread(g_decode_key_block,0x400,file);
   data = dest;
-  size = ovr_fread(dest,0x3c001e,file);
+  size = ovr_fread(dest,PIU_WORK_BUFFER_SIZE,file);
   ovr_fclose(file);
   lockchip_decrypt_buffer(file_offset,data,size);
   return size;

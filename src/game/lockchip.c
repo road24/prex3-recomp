@@ -5,8 +5,15 @@
 #include "game_tables.h"
 #include "lockchip_emu.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static byte g_lockchip_test_challenge[32];
+static byte g_lockchip_test_response[32];
+static int g_lockchip_test_fail_count;
+static int g_lockchip_test_pass_count;
+static uint g_lockchip_test_count;
+
 /* 0x0041cbf0 */
-void __cdecl lockchip_reset(void)
+void lockchip_reset(void)
 {
   g_port_2ae_shadow = g_port_2ae_shadow & 0xffef;
   port_out_word(0x2ae,g_port_2ae_shadow);
@@ -18,7 +25,7 @@ void __cdecl lockchip_reset(void)
 }
 
 /* 0x0041cc50 */
-void __cdecl lockchip_begin(void)
+void lockchip_begin(void)
 {
   g_port_2ae_shadow = g_port_2ae_shadow & 0xff7f;
   port_out_word(0x2ae,g_port_2ae_shadow);
@@ -27,7 +34,7 @@ void __cdecl lockchip_begin(void)
 }
 
 /* 0x0041cc80 */
-void __cdecl lockchip_end(void)
+void lockchip_end(void)
 {
   g_port_2ae_shadow = g_port_2ae_shadow | 0xff80;
   port_out_word(0x2ae,g_port_2ae_shadow);
@@ -36,7 +43,7 @@ void __cdecl lockchip_end(void)
 }
 
 /* 0x0041ccb0 */
-void __cdecl lockchip_data_high(void)
+void lockchip_data_high(void)
 {
   g_port_2ae_shadow = g_port_2ae_shadow | 0xff40;
   port_out_word(0x2ae,g_port_2ae_shadow);
@@ -44,7 +51,7 @@ void __cdecl lockchip_data_high(void)
 }
 
 /* 0x0041ccd0 */
-void __cdecl lockchip_data_low(void)
+void lockchip_data_low(void)
 {
   g_port_2ae_shadow = g_port_2ae_shadow & 0xffb0;
   port_out_word(0x2ae,g_port_2ae_shadow);
@@ -52,7 +59,7 @@ void __cdecl lockchip_data_low(void)
 }
 
 /* 0x0041ccf0 */
-void __cdecl lockchip_clock_high(void)
+void lockchip_clock_high(void)
 {
   g_port_2ae_shadow = g_port_2ae_shadow | 0xff20;
   port_out_word(0x2ae,g_port_2ae_shadow);
@@ -60,7 +67,7 @@ void __cdecl lockchip_clock_high(void)
 }
 
 /* 0x0041cd10 */
-void __cdecl lockchip_clock_low(void)
+void lockchip_clock_low(void)
 {
   g_port_2ae_shadow = g_port_2ae_shadow & 0xffd0;
   port_out_word(0x2ae,g_port_2ae_shadow);
@@ -74,7 +81,7 @@ void __cdecl lockchip_clock_low(void)
 #define lockchip_dec_chunk_ports lockchip_dec_chunk
 #endif
 #ifdef PIU_ORIGINAL
-void __cdecl lockchip_dec_chunk_ports(byte len,byte *src,byte *dest)
+void lockchip_dec_chunk_ports(byte len,byte *src,byte *dest)
 #else
 static void lockchip_dec_chunk_ports(byte len,byte *src,byte *dest)
 #endif
@@ -182,7 +189,7 @@ static int lockchip_mode(void)
   return mode;
 }
 
-void __cdecl lockchip_dec_chunk(byte len,byte *src,byte *dest)
+void lockchip_dec_chunk(byte len,byte *src,byte *dest)
 {
   if (lockchip_mode() == 1) {
     lockchip_emu_dec_chunk(len,src,dest);
@@ -222,7 +229,7 @@ void lockchip_show_error_and_hang(void)
 #endif
 
 /* 0x0041ce80 */
-int __cdecl lockchip_self_test(void)
+int lockchip_self_test(void)
 {
   int length;
   int i;

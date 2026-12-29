@@ -4,15 +4,36 @@
 #include "game_tables.h"
 #include "plat.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_KillGLWindow_____Could_Not_Unreg[46] = "KillGLWindow() : Could Not Unregister Class.\n";  /* 0x00441390 string */
+static char g_str_OpenGL[7] = "OpenGL";  /* 0x004413c0 string */
+static char g_str_KillGLWindow_____Could_Not_Relea[42] = "KillGLWindow() : Could Not Release hWnd.\n";  /* 0x004413c8 string */
+static char g_str_KillGLWindow_____Release_Device_C[49] = "KillGLWindow() : Release Device Context Failed.\n";  /* 0x004413f4 string */
+static char g_str_KillGLWindow_____Release_Renderi[52] = "KillGLWindow() : Release Rendering Context Failed.\n";  /* 0x00441428 string */
+static char g_str_KillGLWindow_____Release_Of_DC_A[47] = "KillGLWindow() : Release Of DC And RC Failed.\n";  /* 0x0044145c string */
+static char g_str_Shell_TrayWnd[14] = "Shell_TrayWnd";  /* 0x0044148c string */
+static char g_str_InitGLWindow_____Can_t_Activate_T[59] = "InitGLWindow() : Can't Activate The GL Rendering Context.\n";  /* 0x0044149c string */
+static char g_str_InitGLWindow_____Can_t_Create_A_G[55] = "InitGLWindow() : Can't Create A GL Rendering Context.\n";  /* 0x004414d8 string */
+static char g_str_InitGLWindow_____Can_t_Set_The_P[45] = "InitGLWindow() : Can't Set The PixelFormat.\n";  /* 0x00441510 string */
+static char g_str_InitGLWindow_____Can_t_Find_A_Su[53] = "InitGLWindow() : Can't Find A Suitable PixelFormat.\n";  /* 0x00441540 string */
+static char g_str_InitGLWindow_____Window_Creation[41] = "InitGLWindow() : Window Creation Error.\n";  /* 0x00441578 string */
+static char g_str_InitGLWindow_____Failed_To_Regis[55] = "InitGLWindow() : Failed To Register The Window Class.\n";  /* 0x004415a4 string */
+static HGLRC g_gl_render_context;
+static byte g_pixel_format_template_init_guard;
+/* used by other files too: declared in piu32.h */
+int g_window_width;  /* 0x00f3ef10 */
+int g_window_height;  /* 0x00f3ef14 */
+HDC g_main_hdc;  /* 0x00f3ef18 */
+
 /* 0x0041c3f0 */
-void __cdecl create_main_window_640x480(void)
+void create_main_window_640x480(void)
 {
   init_gl_window(g_window_title,0x280,0x1e0,0x10,g_window_mode);
   return;
 }
 
 /* 0x0041c410 */
-void __cdecl resize_gl_viewport(int width,int height)
+void resize_gl_viewport(int width,int height)
 {
   if (height == 0) {
     height = 1;
@@ -31,7 +52,7 @@ void __cdecl resize_gl_viewport(int width,int height)
    against PIU32.EXE. The port build below it uses the platform layer instead. */
 
 /* 0x0041c480 */
-int __cdecl set_fullscreen_display_mode(DWORD width,DWORD height,DWORD bits_per_pixel)
+int set_fullscreen_display_mode(DWORD width,DWORD height,DWORD bits_per_pixel)
 {
   LONG change_result;
   DWORD mode_index;
@@ -56,7 +77,7 @@ int __cdecl set_fullscreen_display_mode(DWORD width,DWORD height,DWORD bits_per_
 }
 
 /* 0x0041c500 */
-void __cdecl kill_gl_window(void)
+void kill_gl_window(void)
 {
   HWND tray_hwnd;
   int ok;
@@ -108,7 +129,7 @@ release_gl_context:
 }
 
 /* 0x0041c620 */
-int __cdecl init_gl_window(char *title,int width,int height,DWORD bits_per_pixel,int window_mode)
+int init_gl_window(char *title,int width,int height,DWORD bits_per_pixel,int window_mode)
 {
   ATOM class_atom;
   int menu_height;
@@ -255,7 +276,7 @@ init_window_rect:
    original restored the display mode (mode 0) or the taskbar and cursor
    (mode 2), then released the GL context, the DC, the window and the
    "OpenGL" window class, logging each failure. */
-void __cdecl kill_gl_window(void)
+void kill_gl_window(void)
 {
   plat_destroy_window();
   g_gl_render_context = (HGLRC)0x0;
@@ -274,7 +295,7 @@ void __cdecl kill_gl_window(void)
    pixel format asked for bits_per_pixel color and a 16-bit depth buffer
    (g_pixel_format_template), then wglCreateContext/wglMakeCurrent. Window
    messages now come from plat_pump_events (WinMain). */
-int __cdecl init_gl_window(char *title,int width,int height,DWORD bits_per_pixel,int window_mode)
+int init_gl_window(char *title,int width,int height,DWORD bits_per_pixel,int window_mode)
 {
   (void)bits_per_pixel;
   g_window_mode = window_mode;

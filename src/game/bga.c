@@ -3,6 +3,16 @@
 #include "piu32.h"
 #include "game_tables.h"
 
+/* ---- variables of this module (address in PIU32.EXE) ---- */
+static char g_str_Warning___pic___d______d__event_o[45] = "Warning - pic( %d ) = %d, event overflow - \n";  /* 0x0043a508 char[45] */
+static char g_str_Error_in_BGA___PIC__d_[24] = "Error in BGA : PIC[%d]\n";  /* 0x0043a538 string */
+static char g_str_Now_Loading__s___OK[20] = "Now Loading %s...OK";  /* 0x0043a550 string */
+static char g_str_Load___s____[15] = "Load( %s ) - \n";  /* 0x0043a564 string */
+static char g_str__BGA[5] = ".BGA";  /* 0x0043a588 char[5] */
+static char g_str_fail____s[11] = "fail - %s\n";  /* 0x0043a590 string */
+static char g_bga_file_name[64];
+static char g_bga_file_magic[4];
+
 /* 0x004034f0 */
 /* Legacy (pre-BGA2) file layout, recovered from the assembly of
    bga_parse_legacy: read whole into one buffer, then converted. */
@@ -35,7 +45,7 @@ _Static_assert(sizeof(BgaLegacyEvent) == 0x2c, "BgaLegacyEvent size");
 _Static_assert(sizeof(BgaLegacyLayer) == 0x4300, "BgaLegacyLayer size");
 _Static_assert(sizeof(BgaLegacy) == 0xd1618, "BgaLegacy size");
 
-int __cdecl bga_parse_legacy(Bga *bga,char *name,int file)
+int bga_parse_legacy(Bga *bga,char *name,int file)
 {
   /* A 0xd1618-byte stack local (allocated with _chkstk) in the original;
      static here, cleared on every call as the original does. */
@@ -92,7 +102,7 @@ int __cdecl bga_parse_legacy(Bga *bga,char *name,int file)
 
 /* 0x004036b0 */
 /* 0x004036b0 */
-int __cdecl bga_parse_bga2(Bga *bga,char *name,int file)
+int bga_parse_bga2(Bga *bga,char *name,int file)
 {
   int i;
   
@@ -118,7 +128,7 @@ int __cdecl bga_parse_bga2(Bga *bga,char *name,int file)
 
 /* 0x00403790 */
 /* 0x00403790 */
-int __cdecl bga_load(Bga *bga,char *name)
+int bga_load(Bga *bga,char *name)
 {
   int file;
   int layers_left;
@@ -166,7 +176,7 @@ int __cdecl bga_load(Bga *bga,char *name)
 }
 
 /* 0x004038f0 */
-void __cdecl set_blend_mode(int mode)
+void set_blend_mode(int mode)
 {
   switch(mode) {
   case 0:
@@ -188,7 +198,7 @@ void __cdecl set_blend_mode(int mode)
 }
 
 /* 0x00403970 */
-int __cdecl bga_layer_draw(BgaLayer *layer,int frame)
+int bga_layer_draw(BgaLayer *layer,int frame)
 {
   BgaEvent *prev;
   BgaEvent *ev;
@@ -271,7 +281,7 @@ found:
 }
 
 /* 0x00403cc0 */
-void __cdecl bga_draw_frame(Bga *bga,int frame)
+void bga_draw_frame(Bga *bga,int frame)
 {
   BgaLayer *layer;
   int layers_left;
@@ -290,7 +300,7 @@ void __cdecl bga_draw_frame(Bga *bga,int frame)
 }
 
 /* 0x00403d00 */
-void __cdecl bga_draw_layer_frame(Bga *bga,int frame,int layer)
+void bga_draw_layer_frame(Bga *bga,int frame,int layer)
 {
   if (frame < 0) {
     frame = 0;
@@ -302,7 +312,7 @@ void __cdecl bga_draw_layer_frame(Bga *bga,int frame,int layer)
 }
 
 /* 0x00403d50 */
-void __cdecl bga_set_color_alpha_scale(float rgb_scale,float alpha_scale)
+void bga_set_color_alpha_scale(float rgb_scale,float alpha_scale)
 {
   g_bga_color_scale = rgb_scale;
   g_bga_alpha_scale = alpha_scale;
